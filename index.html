@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بسراق</title>
+<meta name="theme-color" content="#fbbf24">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="بسراق">
+<style>
+  :root{
+    --text:#14532d; --muted:#4d7c0f;
+    --green:#15803d; --green2:#166534;
+    --gold:#f59e0b; --gold2:#fbbf24;
+    --bad:#dc2626;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:Tahoma,'Segoe UI',Arial,sans-serif;
+    color:var(--text); user-select:none;
+    background:#fefce8;
+    display:flex; justify-content:center; align-items:flex-start;
+    min-height:100vh; padding:6px 0; overflow-y:auto;
+    position:relative;
+  }
+  #bgScene{position:fixed; inset:0; z-index:0; overflow:hidden;}
+  #bgScene svg{width:100%; height:100%; display:block;}
+  #bgOverlay{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(160deg,
+      rgba(254,252,232,.78) 0%,
+      rgba(254,249,195,.72) 18%,
+      rgba(217,249,157,.65) 45%,
+      rgba(134,239,172,.62) 75%,
+      rgba(74,222,128,.68) 100%);
+  }
+  #app{width:min(440px,96vw); padding:6px; position:relative; z-index:2;}
+  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+  .title{
+    font-size:20px; font-weight:900;
+    background:linear-gradient(135deg,#15803d,#65a30d);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    cursor:pointer; user-select:none;
+  }
+  .top-right{display:flex; align-items:center; gap:6px;}
+  .hud{display:flex; gap:8px; font-size:12px; color:var(--muted); font-weight:700; align-items:center;}
+  .hud b{color:var(--green); font-size:13px;}
+  .coin-hud{
+    background:rgba(255,255,255,.75); padding:3px 9px; border-radius:14px;
+    border:1px solid rgba(245,158,11,.4); font-size:12px; font-weight:800;
+    color:#b45309; display:flex; align-items:center; gap:3px;
+  }
+  .icon-btn{
+    width:30px; height:30px; border-radius:50%; border:1px solid rgba(21,128,61,.2);
+    background:rgba(255,255,255,.7); cursor:pointer; font-size:14px;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .stage-row{
+    display:flex; gap:4px; overflow-x:auto; padding:4px 2px;
+    scrollbar-width:none; direction:rtl;
+  }
+  .stage-row::-webkit-scrollbar{display:none;}
+  .stage-btn{
+    flex:0 0 auto; width:36px; height:26px; border-radius:8px;
+    border:1px solid rgba(21,128,61,.2);
+    background:rgba(255,255,255,.6); color:var(--green);
+    font-family:inherit; font-weight:800; font-size:11px; cursor:pointer;
+  }
+  .stage-btn.current{
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#1e293b; border:0;
+    box-shadow:0 2px 8px rgba(251,191,36,.5);
+  }
+  .stage-btn.locked{background:rgba(0,0,0,.08); color:rgba(0,0,0,.25); cursor:not-allowed;}
+  .stage-btn.daily-btn{
+    width:auto; padding:0 10px;
+    background:linear-gradient(135deg,#8b5cf6,#6d28d9);
+    color:#fff; border:0;
+    box-shadow:0 2px 8px rgba(109,40,217,.4);
+  }
+  .stage-btn.daily-btn.current{background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1e293b;}
+  .stage-btn.daily-btn.done::after{content:" ✓"; font-weight:900;}
+  .status-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin:4px 0; padding:4px 8px;
+    background:rgba(255,255,255,.55); border-radius:10px;
+    border:1px solid rgba(255,255,255,.8);
+    font-size:12px; font-weight:800;
+  }
+  .hearts{letter-spacing:2px; font-size:14px;}
+  .timer-wrap{flex:1; margin:0 8px;}
+  .timer-bar{height:8px; background:rgba(0,0,0,.1); border-radius:6px; overflow:hidden;}
+  .timer-fill{height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#84cc16); transition:width .3s linear, background .3s;}
+  .timer-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+  .timer-fill.danger{background:linear-gradient(90deg,#ef4444,#dc2626);}
+  .board-wrap{
+    position:relative; background:rgba(255,255,255,.55); border-radius:16px;
+    padding:14px 8px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.8); box-shadow:0 6px 20px rgba(21,128,61,.2);
+    display:flex; justify-content:center; align-items:center;
+    min-height:220px; touch-action:none; overflow:hidden;
+  }
+  .board{display:flex; flex-direction:column; gap:12px; align-items:center; direction:rtl; z-index:2;}
+  .word-row{display:flex; gap:6px; direction:rtl; padding:4px 8px; border-radius:12px; transition:background .3s;}
+  .word-row.found{background:rgba(34,197,94,.18);}
+  .cell{
+    width:clamp(34px,8.8vw,46px); height:clamp(34px,8.8vw,46px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(17px,4.4vw,21px); font-weight:800;
+    background:linear-gradient(145deg,#0d9488,#0f766e); color:#fff; border-radius:9px;
+    cursor:pointer; position:relative;
+    transition:transform .12s, background .15s, box-shadow .15s;
+    box-shadow:0 3px 0 rgba(13,100,90,.5), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .cell.selected{
+    background:linear-gradient(145deg,#fbbf24,#f59e0b); color:#1e293b;
+    transform:translateY(-3px) scale(1.06);
+    box-shadow:0 5px 14px rgba(251,191,36,.7), 0 2px 0 rgba(180,120,10,.5); z-index:3;
+  }
+  .cell.found{
+    background:linear-gradient(145deg,#22c55e,#16a34a); border:2px solid #15803d; color:#fff;
+    box-shadow:0 2px 6px rgba(22,163,74,.4);
+  }
+  .cell.hint-glow{animation:hintGlow 1s ease-in-out infinite;}
+  @keyframes hintGlow{
+    0%, 100%{box-shadow:0 0 0 3px #fbbf24, 0 0 12px rgba(251,191,36,.8);}
+    50%{box-shadow:0 0 0 3px #f97316, 0 0 20px rgba(249,115,22,.9);}
+  }
+  .cell.shake{animation:cellShake .4s;}
+  @keyframes cellShake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    75%{transform:translateX(5px);}
+  }
+  .line-layer{position:absolute; inset:0; pointer-events:none; z-index:1;}
+  .word-display{
+    text-align:center; font-size:24px; font-weight:900;
+    min-height:34px; margin:6px 0 2px; color:var(--gold);
+    letter-spacing:3px; text-shadow:0 2px 8px rgba(255,255,255,.8); transition:color .2s;
+  }
+  .word-display.empty{color:var(--muted); font-size:13px; letter-spacing:0; font-weight:600;}
+  .msg{
+    text-align:center; font-size:12px; color:var(--muted);
+    min-height:16px; margin:2px 0 4px; font-weight:700;
+  }
+  .msg.good{color:var(--green);}
+  .msg.bad{color:var(--bad);}
+  .controls{display:flex; gap:6px; margin-top:6px;}
+  .controls + .controls{margin-top:6px;}
+  button{
+    flex:1; padding:9px; border:0; border-radius:10px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer;
+    background:#ffffff; color:var(--text);
+    border:1px solid rgba(21,128,61,.2);
+    box-shadow:0 2px 8px rgba(21,128,61,.15);
+  }
+  button:active{transform:scale(.95);}
+  .hint-btn{
+    background:linear-gradient(135deg,#0ea5e9,#2563eb); color:#fff; border:0;
+    box-shadow:0 3px 10px rgba(37,99,235,.4);
+  }
+  .hint-btn:disabled{opacity:.35; pointer-events:none;}
+  .shop-btn{
+    background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; border:0;
+    box-shadow:0 3px 10px rgba(109,40,217,.4);
+  }
+  .share-btn{background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0;}
+  .banner{
+    margin-top:8px; min-height:56px; background:rgba(255,255,255,.4);
+    border:1px dashed rgba(21,128,61,.25); border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--muted); font-weight:600;
+  }
+  .overlay{
+    position:fixed; inset:0; background:rgba(21,50,35,.6);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    display:none; align-items:center; justify-content:center; z-index:30;
+    opacity:0; transition:opacity .3s; padding:12px;
+  }
+  .overlay.show{display:flex; opacity:1;}
+  .modal{
+    background:linear-gradient(160deg,#ffffff,#f0fdf4);
+    padding:22px 18px; border-radius:20px; text-align:center;
+    width:min(340px,92vw);
+    border:1px solid rgba(21,128,61,.25);
+    box-shadow:0 20px 60px rgba(21,128,61,.35);
+    animation:modalIn .4s cubic-bezier(.34,1.56,.64,1);
+    max-height:88vh; overflow-y:auto;
+  }
+  @keyframes modalIn{from{transform:scale(.7); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .modal h2{margin:0 0 6px; font-size:22px; color:var(--green);}
+  .modal p{color:var(--muted); font-size:13px; margin:6px 0 14px; line-height:1.8;}
+  .stars{font-size:36px; margin:4px 0; letter-spacing:5px;}
+  .stars span{
+    display:inline-block; color:#f59e0b;
+    text-shadow:0 2px 8px rgba(245,158,11,.4);
+    animation:starIn .5s cubic-bezier(.34,1.56,.64,1) backwards;
+  }
+  .stars span:nth-child(1){animation-delay:.1s;}
+  .stars span:nth-child(2){animation-delay:.25s;}
+  .stars span:nth-child(3){animation-delay:.4s;}
+  @keyframes starIn{from{transform:scale(0) rotate(-180deg); opacity:0;} to{transform:scale(1) rotate(0); opacity:1;}}
+  .stars .dim{filter:grayscale(1); opacity:.25; text-shadow:none;}
+  .modal-btns{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+  #nextBtn{
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#1e293b; padding:11px; font-size:14px; border:0;
+    box-shadow:0 5px 16px rgba(251,191,36,.5);
+  }
+  #playAgain{
+    background:linear-gradient(135deg,#0ea5e9,#2563eb);
+    color:#fff; padding:9px; font-size:12px; border:0;
+    box-shadow:0 3px 10px rgba(37,99,235,.4);
+  }
+  #shareWinBtn{
+    background:linear-gradient(135deg,#10b981,#059669);
+    color:#fff; padding:9px; font-size:12px; border:0;
+  }
+  .coin-gain{
+    font-size:14px; font-weight:800; color:#b45309; margin:6px 0; padding:6px 12px;
+    background:rgba(245,158,11,.15); border-radius:10px; display:inline-block;
+  }
+  .shop-coins{
+    text-align:center; font-size:13px; font-weight:800; color:#b45309;
+    margin:8px 0; padding:6px; background:rgba(245,158,11,.12); border-radius:10px;
+  }
+  .shop-item{
+    display:flex; justify-content:space-between; align-items:center;
+    width:100%; padding:11px 13px; margin:5px 0;
+    background:#fff; border:1px solid rgba(21,128,61,.2);
+    border-radius:12px; cursor:pointer; font-family:inherit;
+    font-size:13px; font-weight:700; color:var(--text);
+    box-shadow:0 2px 8px rgba(21,128,61,.08); flex:none; text-align:right;
+  }
+  .shop-item:active{transform:scale(.97);}
+  .shop-item .price{color:#b45309; font-weight:800;}
+  .shop-item.disabled{opacity:.45; pointer-events:none;}
+  .close-btn{
+    background:linear-gradient(135deg,#64748b,#475569);
+    color:#fff; padding:10px; font-size:13px; border:0;
+    box-shadow:0 3px 10px rgba(71,85,105,.4); width:100%; margin-top:8px;
+  }
+  .buy-coins-btn{
+    background:linear-gradient(135deg,#f59e0b,#d97706);
+    color:#fff; padding:11px; font-size:13px; border:0;
+    box-shadow:0 4px 12px rgba(217,119,6,.5); width:100%; margin-top:8px; flex:none;
+  }
+  .points-float{
+    position:fixed; color:var(--green); font-weight:900; font-size:18px;
+    pointer-events:none; z-index:100;
+    text-shadow:0 0 8px rgba(255,255,255,.9), 0 0 12px rgba(21,128,61,.6);
+    animation:pointsUp 1s ease-out forwards;
+  }
+  @keyframes pointsUp{
+    0%{transform:translateY(0) scale(.5); opacity:0;}
+    20%{transform:translateY(-10px) scale(1.2); opacity:1;}
+    100%{transform:translateY(-60px) scale(1); opacity:0;}
+  }
+  .coin-float{
+    position:fixed; color:#b45309; font-weight:900; font-size:18px;
+    pointer-events:none; z-index:100;
+    text-shadow:0 0 8px rgba(255,255,255,.9), 0 0 12px rgba(245,158,11,.7);
+    animation:pointsUp 1.2s ease-out forwards;
+  }
+</style>
+</head>
+<body>
+<div id="bgScene"></div>
+<div id="bgOverlay"></div>
+
+<div id="app">
+  <header>
+    <div class="title" id="titleEl">بسراق</div>
+    <div class="top-right">
+      <div class="coin-hud">🪙 <span id="coinDisplay">۰</span></div>
+      <div class="hud"><span>مرحله <b id="stageNum">۱</b></span></div>
+      <button class="icon-btn" id="musicBtn" title="موسیقی">🔊</button>
+    </div>
+  </header>
+
+  <div class="stage-row" id="stageRow"></div>
+
+  <div class="status-bar">
+    <div class="hearts" id="hearts">❤️❤️❤️</div>
+    <div class="timer-wrap"><div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div></div>
+    <div id="timerText">⏱️ ۹۰</div>
+  </div>
+
+  <div class="board-wrap" id="boardWrap">
+    <svg class="line-layer" id="lineLayer"></svg>
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="word-display empty" id="wordDisplay">با انگشت روی حروف بکش</div>
+  <div class="msg" id="msg">از هر حرفی شروع کن؛ می‌توانی برگردی و از روی حروفِ قبلی رد شوی</div>
+
+  <div class="controls">
+    <button class="hint-btn" id="hintBtn">💡 راهنما (۳)</button>
+    <button id="clearBtn">✖ پاک</button>
+    <button class="shop-btn" id="shopBtn">🛒 فروشگاه</button>
+  </div>
+  <div class="controls">
+    <button class="share-btn" id="shareBtn">📤 اشتراک</button>
+    <button id="resetBtn">🔄 شروع دوباره</button>
+  </div>
+
+  <div class="banner" id="banner">جای تبلیغ</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="stars" id="stars"></div>
+    <h2 id="modalTitle">آفرین!</h2>
+    <p id="modalText"></p>
+    <div class="coin-gain" id="coinGain" style="display:none;"></div>
+    <div class="modal-btns">
+      <button id="nextBtn">مرحله بعد →</button>
+      <button id="shareWinBtn">📤 اشتراک امتیاز</button>
+      <button id="playAgain">دوباره</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="shopOverlay">
+  <div class="modal">
+    <h2>🛒 فروشگاه</h2>
+    <div class="shop-coins">سکه‌های تو: <b id="shopCoins">۰</b> 🪙</div>
+    <div id="shopItems">
+      <button class="shop-item" data-item="shuffle"><span>🎲 شافل حروف</span><span class="price">۲۰ 🪙</span></button>
+      <button class="shop-item" data-item="hint"><span>💡 راهنما اضافه</span><span class="price">۳۰ 🪙</span></button>
+      <button class="shop-item" data-item="time"><span>⏱️ +۳۰ ثانیه</span><span class="price">۴۰ 🪙</span></button>
+      <button class="shop-item" data-item="life"><span>❤️ جان اضافه</span><span class="price">۵۰ 🪙</span></button>
+    </div>
+    <button class="buy-coins-btn" id="buyCoinsBtn">💳 خرید سکه</button>
+    <button class="close-btn" id="shopClose">بستن</button>
+  </div>
+</div>
+
+<div class="overlay" id="buyCoinsOverlay">
+  <div class="modal">
+    <h2>💳 خرید سکه</h2>
+    <p>به‌زودی می‌توانی با <b>حساب‌پی</b>، <b>ام‌پیسا</b> و کارت بانکی سکه بخری.</p>
+    <p>فعلاً با بردن مرحله‌ها و چالش روزانه سکه جمع کن! 🪙</p>
+    <button class="close-btn" id="buyCoinsClose">باشه</button>
+  </div>
+</div>
+
+<div class="overlay" id="dailyOverlay">
+  <div class="modal">
+    <h2>📅 چالش روزانه</h2>
+    <p>هر روز یک مرحله مخصوص برای همه بازیکنان!</p>
+    <p>اگر امروز تمامش کنی: <b>+۵۰ سکه</b> جایزه 🪙</p>
+    <div class="modal-btns">
+      <button id="dailyStart" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1e293b;font-size:14px;padding:11px;border:0;">شروع چالش</button>
+      <button class="close-btn" id="dailyCancel">بعداً</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DICT = [
+  "خانه","دسترخوان","کرسی","قالین","چادر","آشپزخانه","اتاق","بام","حویلی","صحن","دروازه","چوکی","تخت","بستر","لحاف","بالشت","پرده","آینه","چراغ","فانوس",
+  "بابه","کاکا","کاکه","برادر","خواهر","ماما","عمه","نیکه","عروس","مهمان",
+  "رفیق","همسایه","کاروان",
+  "مکتب","صنف","معلم","شاگرد","قلم","دفتر","تخته","درس","رخصتی","استاد","کتابخانه","امتحان","نتیجه","زنگ","تفریح","ورزش","چوک","کتابچه",
+  "کابل","هرات","بلخ","کندز","بامیان","غزنی","ننگرهار","پکتیا","خوست","فراه","نیمروز","بدخشان","تخار","سمنگان","سرپل","جوزجان","فاریاب","بادغیس","دایکندی","لوگر","وردک","پروان","قندهار","چاریکار",
+  "بازار","سرک","مناره","قلعه","کاریز","مسجد","مزار","کوتل",
+  "کوه","دریا","باغ","درخت","گل","آفتاب","ماه","ستاره","باران","برف","آسمان","ابر","باد","طوفان","سیلاب","چشمه","جوی","تپه","دشت","چمن","علف","کاه","دره","رود",
+  "گاو","گوسفند","اسب","مرغ","سگ","گربه","شیر","پلنگ","گرگ","روباه","خرگوش","آهو","مار","عقاب","کبوتر","بلبل","شتر","الاغ","ماهی","گنجشک",
+  "نان","چای","پلو","کباب","شوربا","تربوز","قابلی","آش","دوغ","شیرینی","کلوچه","روغن","پنیر","ماست","انار","سیب","ناک","انگور","کشمش","زردالو","شفتالو","خربزه","کچالو","پیاز","گندم","آشک","منتو","دال","ماش","کدو","لوبیا","بادام","جلغوزه","بولانی","سمنک","دریشی","مسکه","قروت","کیچیری",
+  "پیراهن","تنبان","واسکت","چپن","پتو","کلاه","پکول","دستمال","چپلی","تسبیح","شال","شانه","پیاله","لنگی",
+  "جرگه","ملا","قصاب","بقال","نانوا",
+  "وطن","ترقی","آزادی","استقلال","پامیر",
+  "پشتو","ازبک","هزاره","سادات","میله","یلدا",
+  "زکام","تیار","پیسه","جوره"
+];
+const PD = "۰۱۲۳۴۵۶۷۸۹";
+const fa = n => String(n).replace(/\d/g, d => PD[+d]);
+function normalize(s){
+  return s.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\u200c/g,"").replace(/\s+/g,"").trim();
+}
+const DICT_NORM = new Set(DICT.map(normalize));
+
+const BACKGROUNDS = {
+  bamiyan: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="45%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
+      <linearGradient id="bmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a16207"/><stop offset="100%" stop-color="#422006"/></linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#bmS)"/>
+    <circle cx="320" cy="130" r="50" fill="#fffbeb" opacity="0.7"/>
+    <circle cx="320" cy="130" r="26" fill="#fff7ed"/>
+    <path d="M0,420 L50,300 L100,360 L160,270 L220,340 L280,290 L340,330 L400,290 L400,800 L0,800 Z" fill="#92400e" opacity="0.45"/>
+    <path d="M0,390 L70,340 L90,430 L90,800 L0,800 Z" fill="url(#bmC)"/>
+    <path d="M15,470 Q15,420 40,420 Q65,420 65,470 L65,720 L15,720 Z" fill="#1c1917"/>
+    <ellipse cx="40" cy="445" rx="9" ry="9" fill="#b45309"/>
+    <path d="M27,460 Q27,455 35,455 L45,455 Q53,455 53,460 L53,510 Q53,525 40,535 Q27,525 27,510 Z" fill="#b45309"/>
+    <path d="M15,580 Q15,550 32,550 Q50,550 50,580 L50,680 L15,680 Z" fill="#1c1917"/>
+    <ellipse cx="32" cy="565" rx="6" ry="6" fill="#b45309"/>
+    <path d="M24,575 L40,575 L40,610 Q40,620 32,625 Q24,620 24,610 Z" fill="#b45309"/>
+    <path d="M0,750 L200,720 L400,740 L400,800 L0,800 Z" fill="#451a03" opacity="0.55"/>
+  </svg>`,
+  herat: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="hrS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+    <rect width="400" height="800" fill="url(#hrS)"/>
+    <circle cx="80" cy="120" r="40" fill="#fffbeb" opacity="0.6"/>
+    <path d="M0,440 Q100,370 200,400 T400,380 L400,800 L0,800 Z" fill="#d6bfa3" opacity="0.55"/>
+    <rect x="0" y="580" width="400" height="220" fill="#b45309"/>
+    <g fill="#a16207">
+      <rect x="60" y="360" width="18" height="220"/>
+      <rect x="130" y="300" width="20" height="280"/>
+      <rect x="215" y="330" width="18" height="250"/>
+      <rect x="285" y="280" width="20" height="300"/>
+      <rect x="345" y="370" width="18" height="210"/>
+    </g>
+    <g fill="#0ea5e9">
+      <rect x="58" y="350" width="22" height="16"/>
+      <rect x="128" y="290" width="24" height="16"/>
+      <rect x="213" y="320" width="22" height="16"/>
+      <rect x="283" y="270" width="24" height="16"/>
+      <rect x="343" y="360" width="22" height="16"/>
+    </g>
+  </svg>`,
+  jam: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="jmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="50%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fdba74"/></linearGradient></defs>
+    <rect width="400" height="800" fill="url(#jmS)"/>
+    <path d="M0,460 L60,320 L120,380 L180,290 L250,350 L320,300 L400,360 L400,800 L0,800 Z" fill="#92400e" opacity="0.45"/>
+    <path d="M0,520 L400,520 L400,800 L0,800 Z" fill="#fbbf24" opacity="0.4"/>
+    <path d="M0,600 L400,600 L400,800 L0,800 Z" fill="#0ea5e9" opacity="0.35"/>
+    <rect x="170" y="200" width="60" height="360" fill="#a16207"/>
+    <rect x="165" y="200" width="70" height="18" fill="#78350f"/>
+    <rect x="170" y="240" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="280" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="320" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="360" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="400" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="440" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="480" width="60" height="8" fill="#fde68a"/>
+    <rect x="170" y="520" width="60" height="8" fill="#fde68a"/>
+    <polygon points="165,200 185,160 215,160 235,200" fill="#78350f"/>
+    <rect x="195" y="140" width="10" height="20" fill="#fde68a"/>
+  </svg>`,
+  bandAmir: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="baS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+    <rect width="400" height="800" fill="url(#baS)"/>
+    <path d="M0,340 L60,240 L120,300 L180,220 L250,290 L320,240 L400,300 L400,800 L0,800 Z" fill="#a16207" opacity="0.6"/>
+    <path d="M0,520 Q100,490 200,510 T400,500 L400,600 L0,600 Z" fill="#0891b2"/>
+    <path d="M0,520 Q100,490 200,510 T400,500 L400,520 L0,520 Z" fill="#22d3ee" opacity="0.5"/>
+    <path d="M0,600 Q100,585 200,600 T400,595 L400,630 L0,630 Z" fill="#fef3c7"/>
+    <path d="M0,630 Q100,615 200,630 T400,625 L400,800 L0,800 Z" fill="#0891b2"/>
+    <path d="M0,630 Q100,615 200,630 T400,625 L400,650 L0,650 Z" fill="#22d3ee" opacity="0.5"/>
+  </svg>`,
+  babur: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="bbS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="50%" stop-color="#cffafe"/><stop offset="100%" stop-color="#ecfeff"/></linearGradient></defs>
+    <rect width="400" height="800" fill="url(#bbS)"/>
+    <path d="M0,400 L80,300 L150,340 L230,270 L310,320 L400,290 L400,800 L0,800 Z" fill="#a16207" opacity="0.45"/>
+    <rect x="0" y="560" width="400" height="240" fill="#65a30d"/>
+    <rect x="0" y="560" width="400" height="20" fill="#15803d"/>
+    <g fill="#166534">
+      <polygon points="60,450 80,540 40,540"/>
+      <polygon points="130,430 150,540 110,540"/>
+      <polygon points="200,420 220,540 180,540"/>
+      <polygon points="270,430 290,540 250,540"/>
+      <polygon points="340,450 360,540 320,540"/>
+    </g>
+  </svg>`,
+  mazar: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="mzS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="50%" stop-color="#3730a3"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+    <rect width="400" height="800" fill="url(#mzS)"/>
+    <circle cx="320" cy="120" r="40" fill="#fef3c7" opacity="0.85"/>
+    <circle cx="320" cy="120" r="30" fill="#fef9c3"/>
+    <path d="M120,400 Q120,320 200,320 Q280,320 280,400 L280,460 L120,460 Z" fill="#0891b2"/>
+    <rect x="100" y="460" width="200" height="180" fill="#f8fafc"/>
+    <rect x="180" y="530" width="40" height="110" fill="#0891b2"/>
+    <rect x="70" y="440" width="20" height="200" fill="#0ea5e9"/>
+    <rect x="310" y="440" width="20" height="200" fill="#0ea5e9"/>
+    <rect x="0" y="640" width="400" height="160" fill="#1e293b" opacity="0.8"/>
+  </svg>`
+};
+
+function getSceneForStage(stage) {
+  if(stage <= 8) return 'bamiyan';
+  if(stage <= 16) return 'herat';
+  if(stage <= 24) return 'jam';
+  if(stage <= 32) return 'bandAmir';
+  if(stage <= 40) return 'babur';
+  return 'mazar';
+}
+function applyBackground(scene) {
+  document.getElementById("bgScene").innerHTML = BACKGROUNDS[scene] || BACKGROUNDS.bamiyan;
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function scrambleIntervalExpansion(letters, rng){
+  const n = letters.length;
+  const start = 1 + Math.floor(rng() * (n - 2));
+  const positions = [start];
+  let L = start, R = start;
+  for(let k=1; k<n; k++){
+    const canLeft = L > 0, canRight = R < n - 1;
+    let goLeft;
+    if(canLeft && canRight) goLeft = rng() < 0.5;
+    else goLeft = canLeft;
+    if(goLeft){ L--; positions.push(L); }
+    else { R++; positions.push(R); }
+  }
+  const arranged = new Array(n);
+  for(let k=0; k<n; k++) arranged[positions[k]] = letters[k];
+  return arranged;
+}
+
+function generateLevel(opts) {
+  const rng = mulberry32(opts.seed);
+  const { wordCount, minLen, maxLen } = opts;
+  const candidates = DICT.filter(w => w.length >= minLen && w.length <= maxLen);
+  const shuffled = [...candidates].sort(() => rng() - 0.5);
+  const rows = [];
+  const used = new Set();
+  for(const w of shuffled){
+    if(rows.length >= wordCount) break;
+    const nw = normalize(w);
+    if(used.has(nw)) continue;
+    used.add(nw);
+    const letters = [...w];
+    const scrambled = scrambleIntervalExpansion(letters, rng);
+    rows.push({ word: w, letters: scrambled, found: false });
+  }
+  return { rows };
+}
+
+let audioCtx = null, musicMaster = null, musicOn = true, musicTimer = null, nextNoteTime = 0, stepIndex = 0;
+
+function initAudio(){
+  if(!audioCtx && (window.AudioContext || window.webkitAudioContext)){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicMaster = audioCtx.createGain();
+    musicMaster.gain.value = 0.14;
+    musicMaster.connect(audioCtx.destination);
+  }
+}
+function playTone(freq, start, dur, type, vol, dest){
+  if(!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type || "triangle";
+  osc.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(vol || 0.08, start + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(g);
+  g.connect(dest || musicMaster || audioCtx.destination);
+  osc.start(start);
+  osc.stop(start + dur + 0.02);
+}
+function playPerc(start, freq, dur, vol){
+  if(!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq || 120, start);
+  osc.frequency.exponentialRampToValueAtTime(40, start + dur);
+  g.gain.setValueAtTime(vol || 0.05, start);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(g); g.connect(musicMaster);
+  osc.start(start); osc.stop(start + dur + 0.01);
+}
+
+const BPM = 112;
+const STEP_DUR = (60 / BPM) / 2;
+const MELODY = [
+  587.33,0,698.46,0, 783.99,0,880,0, 783.99,0,698.46,0, 587.33,0,523.25,0,
+  440,0,523.25,0, 587.33,0,698.46,0, 587.33,0,523.25,0, 440,0,392,0,
+  523.25,0,587.33,0, 659.25,0,783.99,0, 880,0,783.99,0, 659.25,0,587.33,0,
+  440,0,523.25,0, 659.25,0,783.99,0, 880,0,1046.5,0, 880,0,783.99,0,
+  1174.66,0,1046.5,0, 880,0,783.99,0, 698.46,0,783.99,0, 880,0,783.99,0,
+  659.25,0,783.99,0, 880,0,987.77,0, 880,0,783.99,0, 659.25,0,587.33,0,
+  523.25,0,659.25,0, 783.99,0,880,0, 1046.5,0,880,0, 783.99,0,659.25,0,
+  587.33,0,523.25,0, 440,0,523.25,0, 587.33,0,659.25,0, 587.33,0,0,0
+];
+const BASS = [146.83,146.83,130.81,130.81,116.54,116.54,146.83,146.83];
+const ARP = [293.66,349.23,440,523.25];
+
+function scheduleMusic(){
+  if(!audioCtx || !musicOn) return;
+  while(nextNoteTime < audioCtx.currentTime + 0.15){
+    const s = stepIndex % 128, bar = Math.floor(s/16), beatInBar = s%16;
+    const note = MELODY[s];
+    if(note) playTone(note, nextNoteTime, 0.28, "triangle", 0.09);
+    if(beatInBar % 4 === 2) playTone(ARP[(bar + beatInBar) % ARP.length] * 0.5, nextNoteTime, 0.22, "sine", 0.04);
+    if(beatInBar === 0 || beatInBar === 8){
+      playTone(BASS[bar % BASS.length], nextNoteTime, 0.5, "sawtooth", 0.045);
+      playPerc(nextNoteTime, 95, 0.12, 0.06);
+    }
+    if(beatInBar === 4 || beatInBar === 12) playPerc(nextNoteTime, 140, 0.07, 0.04);
+    if(beatInBar % 2 === 1) playPerc(nextNoteTime, 1800, 0.025, 0.012);
+    nextNoteTime += STEP_DUR;
+    stepIndex++;
+  }
+}
+function startMusic(){
+  initAudio();
+  if(!audioCtx || musicTimer) return;
+  nextNoteTime = audioCtx.currentTime + 0.05;
+  musicTimer = setInterval(scheduleMusic, 35);
+}
+function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
+function toggleMusic(){
+  initAudio();
+  musicOn = !musicOn;
+  document.getElementById("musicBtn").textContent = musicOn ? "🔊" : "🔇";
+  if(musicOn){
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    startMusic();
+  } else stopMusic();
+}
+
+function sfxLetter(){ initAudio(); if(!audioCtx) return; playTone(880, audioCtx.currentTime, 0.05, "sine", 0.06, audioCtx.destination); }
+function sfxSuccess(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [523,659,784].forEach((f,i)=>playTone(f, t+i*0.07, 0.15, "triangle", 0.11, audioCtx.destination)); }
+function sfxError(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(180, t, 0.18, "sawtooth", 0.12, audioCtx.destination); playTone(130, t+0.1, 0.2, "sawtooth", 0.12, audioCtx.destination); }
+function sfxWin(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [523,659,784,1047,1319].forEach((f,i)=>playTone(f, t+i*0.09, 0.22, "triangle", 0.12, audioCtx.destination)); }
+function sfxLose(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [392,330,262].forEach((f,i)=>playTone(f, t+i*0.15, 0.25, "sawtooth", 0.1, audioCtx.destination)); }
+function sfxCoin(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(880, t, 0.06, "sine", 0.08, audioCtx.destination); playTone(1320, t+0.05, 0.08, "sine", 0.08, audioCtx.destination); }
+function vibrate(p){ if(navigator.vibrate) navigator.vibrate(p); }
+
+const TOTAL_STAGES = 50;
+let save = { unlocked: 1, best: {}, coins: 0, lastDailyDate: null, initialized: false };
+function loadSave(){
+  try {
+    const s = localStorage.getItem("bsraq_v13");
+    if(s) save = Object.assign(save, JSON.parse(s));
+  } catch(e) {}
+  if(!save.initialized){
+    save.coins = 100;
+    save.initialized = true;
+    localStorage.setItem("bsraq_v13", JSON.stringify(save));
+  }
+}
+function persistSave(){ try { localStorage.setItem("bsraq_v13", JSON.stringify(save)); } catch(e) {} }
+function addCoins(n){ save.coins += n; persistSave(); updateCoinDisplay(); }
+function spendCoins(n){
+  if(save.coins < n) return false;
+  save.coins -= n;
+  persistSave();
+  updateCoinDisplay();
+  return true;
+}
+function updateCoinDisplay(){
+  document.getElementById("coinDisplay").textContent = fa(save.coins);
+  document.getElementById("shopCoins").textContent = fa(save.coins);
+}
+
+let currentStage = 1, gameMode = "stage", dailyDateStr = null, level = null;
+let selected = [], isDragging = false, currentRowIdx = -1;
+let hintAvailable = 3, mistakes = 0, score = 0, lives = 3;
+let timeLeft = 90, maxTime = 90, timerInterval = null, gameOver = false;
+let bonusFound = new Set(), currentStars = 0;
+
+const boardEl = document.getElementById("board");
+const lineLayer = document.getElementById("lineLayer");
+const boardWrap = document.getElementById("boardWrap");
+
+function renderAll(){ renderBoard(); renderHud(); updateWordDisplay(); drawLines(); }
+function renderBoard(){
+  boardEl.innerHTML = "";
+  level.rows.forEach((row, rIdx) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "word-row" + (row.found ? " found" : "");
+    rowEl.dataset.row = rIdx;
+    const letters = row.found ? [...row.word] : row.letters;
+    letters.forEach((ch, cIdx) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if(row.found) cell.classList.add("found");
+      if(isSelected(rIdx, cIdx)) cell.classList.add("selected");
+      cell.textContent = ch;
+      cell.dataset.row = rIdx;
+      cell.dataset.col = cIdx;
+      rowEl.appendChild(cell);
+    });
+    boardEl.appendChild(rowEl);
+  });
+}
+function renderHud(){
+  document.getElementById("stageNum").textContent = gameMode === "daily" ? "روزانه" : fa(currentStage);
+  document.getElementById("hearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+  const hb = document.getElementById("hintBtn");
+  hb.textContent = "💡 راهنما (" + fa(Math.max(0, hintAvailable)) + ")";
+  hb.disabled = hintAvailable <= 0;
+  updateTimerUI();
+}
+function updateTimerUI(){
+  const pct = Math.max(0, Math.min(100, (timeLeft / maxTime) * 100));
+  const fill = document.getElementById("timerFill");
+  fill.style.width = pct + "%";
+  fill.className = "timer-fill" + (timeLeft <= 15 ? " danger" : timeLeft <= 35 ? " warn" : "");
+  document.getElementById("timerText").textContent = "⏱️ " + fa(Math.ceil(timeLeft));
+}
+function isSelected(rIdx, cIdx){ return selected.some(s => s.row === rIdx && s.col === cIdx); }
+function updateWordDisplay(){
+  const el = document.getElementById("wordDisplay");
+  if(selected.length === 0){ el.textContent = "با انگشت روی حروف بکش"; el.classList.add("empty"); return; }
+  const rIdx = selected[0].row;
+  const row = level.rows[rIdx];
+  el.textContent = selected.map(s => row.letters[s.col]).join("");
+  el.classList.remove("empty");
+}
+function drawLines(){
+  const wrapRect = boardWrap.getBoundingClientRect();
+  lineLayer.setAttribute("viewBox", `0 0 ${wrapRect.width} ${wrapRect.height}`);
+  lineLayer.innerHTML = "";
+  if(selected.length < 2) return;
+  const points = selected.map(s => {
+    const cellEl = boardEl.querySelector(`.cell[data-row="${s.row}"][data-col="${s.col}"]`);
+    if(!cellEl) return null;
+    const r = cellEl.getBoundingClientRect();
+    return { x: r.left - wrapRect.left + r.width/2, y: r.top - wrapRect.top + r.height/2 };
+  }).filter(Boolean);
+  if(points.length < 2) return;
+  const d = points.map((p, i) => (i === 0 ? "M" : "L") + p.x + " " + p.y).join(" ");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "#f59e0b");
+  path.setAttribute("stroke-width", "6");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("opacity", "0.85");
+  lineLayer.appendChild(path);
+}
+function getTodayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,'0') + "-" + String(d.getDate()).padStart(2,'0');
+}
+function renderStageSelector(){
+  const box = document.getElementById("stageRow");
+  box.innerHTML = "";
+  const today = getTodayStr();
+  const dailyBtn = document.createElement("button");
+  dailyBtn.className = "stage-btn daily-btn";
+  if(gameMode === "daily") dailyBtn.classList.add("current");
+  if(save.lastDailyDate === today) dailyBtn.classList.add("done");
+  dailyBtn.textContent = "📅 روزانه";
+  dailyBtn.addEventListener("click", () => {
+    if(save.lastDailyDate === today){ setMsg("چالش امروز را تمام کردی! فردا برگرد",""); return; }
+    showDailyModal();
+  });
+  box.appendChild(dailyBtn);
+  for(let id=1; id<=TOTAL_STAGES; id++){
+    const btn = document.createElement("button");
+    btn.className = "stage-btn";
+    btn.textContent = fa(id);
+    if(gameMode === "stage" && id === currentStage) btn.classList.add("current");
+    if(id > save.unlocked) btn.classList.add("locked");
+    btn.addEventListener("click", () => {
+      if(id <= save.unlocked) startStage(id);
+      else setMsg("اول مرحله‌های قبل را تمام کن","bad");
+    });
+    box.appendChild(btn);
+  }
+  setTimeout(() => {
+    const cur = box.querySelector(".current");
+    if(cur) cur.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, 50);
+}
+function setMsg(text, cls){
+  const el = document.getElementById("msg");
+  el.textContent = text;
+  el.className = "msg" + (cls ? " " + cls : "");
+}
+function getCellFromPoint(clientX, clientY){
+  const el = document.elementFromPoint(clientX, clientY);
+  if(!el) return null;
+  const cell = el.closest(".cell");
+  if(!cell) return null;
+  return { row: +cell.dataset.row, col: +cell.dataset.col, el: cell };
+}
+
+boardWrap.addEventListener("pointerdown", e => {
+  if(gameOver) return;
+  initAudio();
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if(musicOn && !musicTimer) startMusic();
+  const info = getCellFromPoint(e.clientX, e.clientY);
+  if(!info) return;
+  const row = level.rows[info.row];
+  if(row.found) return;
+  isDragging = true;
+  currentRowIdx = info.row;
+  selected = [{ row: info.row, col: info.col }];
+  boardWrap.setPointerCapture(e.pointerId);
+  sfxLetter(); vibrate(8);
+  renderBoard(); updateWordDisplay(); drawLines();
+});
+boardWrap.addEventListener("pointermove", e => {
+  if(!isDragging) return;
+  const info = getCellFromPoint(e.clientX, e.clientY);
+  if(!info) return;
+  if(info.row !== currentRowIdx) return;
+  const row = level.rows[info.row];
+  if(row.found) return;
+  if(isSelected(info.row, info.col)) return;
+  selected.push({ row: info.row, col: info.col });
+  sfxLetter(); vibrate(6);
+  renderBoard(); updateWordDisplay(); drawLines();
+});
+boardWrap.addEventListener("pointerup", () => {
+  if(!isDragging) return;
+  isDragging = false;
+  checkSwipe();
+});
+boardWrap.addEventListener("pointercancel", () => {
+  if(!isDragging) return;
+  isDragging = false;
+  selected = []; currentRowIdx = -1;
+  renderBoard(); updateWordDisplay(); drawLines();
+});
+
+function checkSwipe(){
+  if(selected.length < 3){
+    selected = []; currentRowIdx = -1;
+    renderBoard(); updateWordDisplay(); drawLines();
+    return;
+  }
+  const rIdx = selected[0].row;
+  const row = level.rows[rIdx];
+  const letters = selected.map(s => row.letters[s.col]).join("");
+  const norm = normalize(letters);
+  if(norm === normalize(row.word)){
+    row.found = true;
+    const pts = baseScore(row.word) * 2;
+    score += pts;
+    timeLeft = Math.min(maxTime, timeLeft + 6);
+    sfxSuccess(); vibrate([20, 30, 40]);
+    setMsg("آفرین! «" + row.word + "» درست شد! +" + fa(pts) + " +۶ ثانیه","good");
+    const rect = boardWrap.getBoundingClientRect();
+    pointsFloat(rect.left + rect.width/2, rect.top + rect.height/2 - 20, "+" + fa(pts));
+    selected = []; currentRowIdx = -1;
+    renderAll();
+    if(level.rows.every(r => r.found)) setTimeout(() => endGame(true), 450);
+    return;
+  }
+  if(DICT_NORM.has(norm) && !bonusFound.has(norm)){
+    bonusFound.add(norm);
+    const pts = Math.round(baseScore(norm) * 0.5);
+    score += pts;
+    timeLeft = Math.min(maxTime, timeLeft + 2);
+    addCoins(5);
+    sfxSuccess(); sfxCoin();
+    const r2 = boardWrap.getBoundingClientRect();
+    coinFloat(r2.left + r2.width/2, r2.top + 60, "+۵ 🪙");
+    setMsg("کلمه جایزه! «" + letters + "» +" + fa(pts) + " امتیاز و +۵ سکه","good");
+    selected = []; currentRowIdx = -1;
+    renderAll();
+    return;
+  }
+  lives--;
+  timeLeft = Math.max(0, timeLeft - 3);
+  sfxError(); vibrate([30, 50, 30]);
+  setMsg("«" + letters + "» درست نیست! (-۱ جان، -۳ ثانیه)","bad");
+  selected.forEach(s => {
+    const el = boardEl.querySelector(`.cell[data-row="${s.row}"][data-col="${s.col}"]`);
+    if(el){ el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 420); }
+  });
+  selected = []; currentRowIdx = -1;
+  renderAll();
+  if(lives <= 0 || timeLeft <= 0) setTimeout(() => endGame(false), 400);
+}
+function baseScore(word){
+  const len = word.length;
+  if(len === 3) return 100;
+  if(len === 4) return 200;
+  if(len === 5) return 350;
+  if(len === 6) return 550;
+  if(len === 7) return 800;
+  return 1100;
+}
+function pointsFloat(x, y, text){
+  const el = document.createElement("div");
+  el.className = "points-float";
+  el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+function coinFloat(x, y, text){
+  const el = document.createElement("div");
+  el.className = "coin-float";
+  el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+
+document.getElementById("hintBtn").addEventListener("click", () => {
+  if(gameOver) return;
+  if(hintAvailable <= 0){ setMsg("راهنماهای این مرحله تمام شد — از فروشگاه اضافه کن","bad"); return; }
+  const unfound = level.rows.map((r, i) => ({...r, idx: i})).filter(r => !r.found);
+  if(unfound.length === 0){ setMsg("همه کلمه‌ها پیدا شدند","good"); return; }
+  unfound.sort((a, b) => a.word.length - b.word.length);
+  const target = unfound[0];
+  hintAvailable--;
+  timeLeft = Math.max(0, timeLeft - 5);
+  renderHud();
+  const firstLetter = [...target.word][0];
+  const rowEl = boardEl.querySelector(`.word-row[data-row="${target.idx}"]`);
+  if(rowEl){
+    [...rowEl.children].forEach(cell => {
+      if(cell.textContent === firstLetter){
+        cell.classList.add("hint-glow");
+        setTimeout(() => cell.classList.remove("hint-glow"), 3000);
+      }
+    });
+  }
+  setMsg("راهنما: کلمه " + fa(target.word.length) + " حرفی است و با «" + firstLetter + "» شروع می‌شود (-۵ ثانیه)","good");
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if(gameOver) return;
+  selected = []; currentRowIdx = -1;
+  renderBoard(); updateWordDisplay(); drawLines();
+  setMsg("انتخاب پاک شد","");
+});
+
+const shopOverlay = document.getElementById("shopOverlay");
+const buyCoinsOverlay = document.getElementById("buyCoinsOverlay");
+const dailyOverlay = document.getElementById("dailyOverlay");
+
+document.getElementById("shopBtn").addEventListener("click", () => {
+  if(gameOver){ setMsg("اول مرحله را تمام کن","bad"); return; }
+  updateCoinDisplay();
+  refreshShopItems();
+  shopOverlay.classList.add("show");
+});
+function refreshShopItems(){
+  document.querySelectorAll(".shop-item").forEach(btn => {
+    const item = btn.dataset.item;
+    if(item === "life" && lives >= 3) btn.classList.add("disabled");
+    else btn.classList.remove("disabled");
+  });
+}
+document.querySelectorAll(".shop-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const item = btn.dataset.item;
+    if(item === "shuffle"){
+      if(spendCoins(20)){
+        level.rows.forEach(row => {
+          if(row.found) return;
+          const rng = mulberry32(Date.now() + Math.random()*10000);
+          row.letters = scrambleIntervalExpansion([...row.word], rng);
+        });
+        sfxCoin(); renderBoard();
+        setMsg("حروف شافل شد","good");
+        refreshShopItems();
+      } else setMsg("سکه کافی نیست","bad");
+    } else if(item === "hint"){
+      if(spendCoins(30)){ hintAvailable++; renderHud(); sfxCoin(); setMsg("+۱ راهنما اضافه شد","good"); refreshShopItems(); }
+      else setMsg("سکه کافی نیست","bad");
+    } else if(item === "time"){
+      if(spendCoins(40)){ timeLeft += 30; updateTimerUI(); sfxCoin(); setMsg("+۳۰ ثانیه","good"); refreshShopItems(); }
+      else setMsg("سکه کافی نیست","bad");
+    } else if(item === "life"){
+      if(lives >= 3){ setMsg("جان پر است","bad"); return; }
+      if(spendCoins(50)){ lives++; renderHud(); sfxCoin(); setMsg("+۱ جان اضافه شد","good"); refreshShopItems(); }
+      else setMsg("سکه کافی نیست","bad");
+    }
+  });
+});
+document.getElementById("shopClose").addEventListener("click", () => shopOverlay.classList.remove("show"));
+document.getElementById("buyCoinsBtn").addEventListener("click", () => {
+  shopOverlay.classList.remove("show");
+  buyCoinsOverlay.classList.add("show");
+});
+document.getElementById("buyCoinsClose").addEventListener("click", () => buyCoinsOverlay.classList.remove("show"));
+
+function showDailyModal(){
+  if(save.lastDailyDate === getTodayStr()){ setMsg("چالش امروز را تمام کردی — فردا بیا!","good"); return; }
+  dailyOverlay.classList.add("show");
+}
+document.getElementById("dailyStart").addEventListener("click", () => { dailyOverlay.classList.remove("show"); startDaily(); });
+document.getElementById("dailyCancel").addEventListener("click", () => dailyOverlay.classList.remove("show"));
+
+async function shareWin(){
+  const stars = "⭐".repeat(currentStars);
+  const text = `🏆 من در بازی «بسراق» ${gameMode === "daily" ? "چالش روزانه" : "مرحله " + fa(currentStage)} را با ${fa(score)} امتیاز و ${stars} تمام کردم! 🎮\nتو هم امتحان کن: بازی کلمه‌سازی دری`;
+  if(navigator.share){
+    try { await navigator.share({ title: 'بسراق', text }); return; } catch(e) {}
+  }
+  try { await navigator.clipboard.writeText(text); setMsg("متن اشتراک کپی شد!","good"); }
+  catch(e) { alert(text); }
+}
+document.getElementById("shareWinBtn").addEventListener("click", shareWin);
+document.getElementById("shareBtn").addEventListener("click", () => {
+  const text = `🎮 بازی «بسراق» — بازی کلمه‌سازی دری! امتحان کن`;
+  if(navigator.share) navigator.share({ title: 'بسراق', text }).catch(()=>{});
+  else { try { navigator.clipboard.writeText(text); setMsg("متن اشتراک کپی شد!","good"); } catch(e) { setMsg("اشتراک در این مرورگر پشتیبانی نمی‌شود","bad"); } }
+});
+
+function startTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if(gameOver) return;
+    timeLeft -= 0.25;
+    if(timeLeft <= 0){ timeLeft = 0; updateTimerUI(); endGame(false); return; }
+    updateTimerUI();
+  }, 250);
+}
+
+function startStage(id){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  gameMode = "stage";
+  currentStage = id;
+  hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
+  selected = []; currentRowIdx = -1; isDragging = false;
+  bonusFound = new Set(); gameOver = false;
+  let wordCount, minLen, maxLen;
+  if(id <= 3){ wordCount = 3; minLen = 3; maxLen = 4; }
+  else if(id <= 10){ wordCount = 4; minLen = 3; maxLen = 5; }
+  else if(id <= 25){ wordCount = 4; minLen = 3; maxLen = 6; }
+  else if(id <= 40){ wordCount = 5; minLen = 4; maxLen = 6; }
+  else { wordCount = 6; minLen = 4; maxLen = 7; }
+  level = generateLevel({ seed: id * 7919 + 13, wordCount, minLen, maxLen });
+  maxTime = 28 + 11 * level.rows.length;
+  timeLeft = maxTime;
+  applyBackground(getSceneForStage(id));
+  renderAll(); renderStageSelector(); updateCoinDisplay();
+  setMsg("از هر حرفی شروع کن؛ می‌توانی برگردی و از روی حروفِ قبلی رد شوی","");
+  document.getElementById("overlay").classList.remove("show");
+  startTimer();
+}
+function startDaily(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  gameMode = "daily";
+  dailyDateStr = getTodayStr();
+  hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
+  selected = []; currentRowIdx = -1; isDragging = false;
+  bonusFound = new Set(); gameOver = false;
+  const seed = parseInt(dailyDateStr.replace(/-/g, ""));
+  level = generateLevel({ seed: seed, wordCount: 4, minLen: 3, maxLen: 6 });
+  maxTime = 90; timeLeft = maxTime;
+  applyBackground(getSceneForStage(1 + (seed % 50)));
+  renderAll(); renderStageSelector(); updateCoinDisplay();
+  setMsg("چالش روزانه — همه کلمات را پیدا کن و +۵۰ سکه بگیر","good");
+  document.getElementById("overlay").classList.remove("show");
+  startTimer();
+}
+
+function buildStars(count){
+  const box = document.getElementById("stars");
+  box.innerHTML = "";
+  for(let i=0;i<3;i++){
+    const s = document.createElement("span");
+    s.textContent = "★";
+    if(i >= count) s.className = "dim";
+    box.appendChild(s);
+  }
+}
+function endGame(won){
+  if(gameOver) return;
+  gameOver = true;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  const overlay = document.getElementById("overlay");
+  const nextBtn = document.getElementById("nextBtn");
+  const coinGain = document.getElementById("coinGain");
+  if(won){
+    const stars = mistakes === 0 && timeLeft > maxTime * 0.3 ? 3 : mistakes <= 3 ? 2 : 1;
+    currentStars = stars;
+    let gained = 0;
+    if(stars === 3) gained += 45;
+    else if(stars === 2) gained += 30;
+    else gained += 15;
+    if(mistakes === 0) gained += 10;
+    let dailyBonus = 0;
+    if(gameMode === "daily" && save.lastDailyDate !== dailyDateStr){
+      dailyBonus = 50;
+      save.lastDailyDate = dailyDateStr;
+      gained += 50;
+    }
+    if(gameMode === "stage"){
+      save.best[currentStage] = Math.max(save.best[currentStage] || 0, score);
+      if(currentStage >= save.unlocked) save.unlocked = Math.min(currentStage + 1, TOTAL_STAGES);
+    }
+    addCoins(gained);
+    sfxCoin();
+    buildStars(stars);
+    document.getElementById("modalTitle").textContent = gameMode === "daily" ? "چالش روزانه تمام شد! 🎉" : "آفرین! 🎉";
+    document.getElementById("modalText").textContent = "امتیاز: " + fa(score) + " · اشتباهات: " + fa(mistakes) + " · زمان باقی‌مانده: " + fa(Math.ceil(timeLeft)) + " ثانیه";
+    coinGain.style.display = "inline-block";
+    coinGain.innerHTML = "🪙 +" + fa(gained) + " سکه" + (dailyBonus ? " (شامل +۵۰ جایزه روزانه!)" : "");
+    if(gameMode === "stage" && currentStage < TOTAL_STAGES){
+      nextBtn.style.display = "block";
+      nextBtn.textContent = "مرحله بعد →";
+      nextBtn.onclick = () => { overlay.classList.remove("show"); startStage(currentStage + 1); };
+    } else nextBtn.style.display = "none";
+    sfxWin(); vibrate([50,30,50,30,80]);
+  } else {
+    buildStars(0);
+    document.getElementById("modalTitle").textContent = lives <= 0 ? "جان‌ها تمام شد!" : "زمان تمام شد!";
+    document.getElementById("modalText").textContent = "امتیاز: " + fa(score) + " · کلمات پیدا شده: " + fa(level.rows.filter(r => r.found).length) + " از " + fa(level.rows.length);
+    coinGain.style.display = "none";
+    nextBtn.style.display = "none";
+    sfxLose(); vibrate([80, 60, 120]);
+  }
+  overlay.classList.add("show");
+  renderStageSelector(); renderHud();
+}
+document.getElementById("playAgain").addEventListener("click", () => {
+  document.getElementById("overlay").classList.remove("show");
+  if(gameMode === "daily") startDaily(); else startStage(currentStage);
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(gameMode === "daily") startDaily(); else startStage(currentStage);
+});
+document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+
+let titleTaps = 0, titleTapTimer = null;
+document.getElementById("titleEl").addEventListener("click", () => {
+  titleTaps++;
+  if(titleTapTimer) clearTimeout(titleTapTimer);
+  titleTapTimer = setTimeout(() => { titleTaps = 0; }, 1500);
+  if(titleTaps >= 7){ titleTaps = 0; addCoins(500); sfxCoin(); setMsg("🎁 ۵۰۰ سکه تستی اضافه شد!","good"); }
+});
+
+document.addEventListener("pointerdown", () => {
+  initAudio();
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if(musicOn && !musicTimer) startMusic();
+}, { once: true });
+window.addEventListener("resize", () => drawLines());
+
+/* ثبت Service Worker برای PWA */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+
+loadSave();
+updateCoinDisplay();
+startStage(1);
+</script>
+</body>
+</html>
