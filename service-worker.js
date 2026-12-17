@@ -1,5 +1,5 @@
-const CACHE = 'bsraq-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE = 'bsraq-v3';
+const ASSETS = ['./', './index.html', './style.css', './game.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -29,6 +29,6 @@ self.addEventListener('fetch', e => {
       const copy = resp.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return resp;
-    }).catch(() => caches.match('./index.html')))
+    }))
   );
 });
