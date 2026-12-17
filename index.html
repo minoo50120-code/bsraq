@@ -46,7 +46,6 @@
     --panel-border:rgba(56, 189, 248, .35);
   }
 
-  /* پوسته‌های کاشی */
   body.skin-teal{
     --tile-c1:#2dd4bf; --tile-c2:#0f766e; --tile-c3:#084c47; --tile-shadow:#042624;
   }
@@ -74,7 +73,6 @@
     overflow-y:auto; position:relative;
   }
 
-  /* ====== پس‌زمینه میز چوبی + هاله جنگلی ====== */
   #woodBackdrop{
     position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
     background:
@@ -98,7 +96,6 @@
     background:radial-gradient(circle at 50% 45%, transparent 40%, rgba(0,0,0,.58) 100%);
   }
 
-  /* ====== افکت فصلی ====== */
   #seasonLayer{
     position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden;
   }
@@ -116,7 +113,6 @@
 
   #app{width:min(440px,96vw); padding:6px; position:relative; z-index:2;}
 
-  /* ====== هدر ====== */
   header{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;}
   .title{
     font-size:22px; font-weight:900; letter-spacing:.5px;
@@ -148,7 +144,6 @@
   }
   .icon-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45);}
 
-  /* ====== نوار انتخاب مراحل ====== */
   .stage-row{
     display:flex; gap:5px; overflow-x:auto; padding:4px 2px;
     scrollbar-width:none; direction:rtl;
@@ -183,7 +178,6 @@
   }
   .stage-btn.daily-btn.done::after{content:" ✓"; font-weight:900;}
 
-  /* ====== نوار وضعیت (قلب، زمان، تایمر) ====== */
   .status-bar{
     display:flex; justify-content:space-between; align-items:center;
     margin:6px 0; padding:6px 10px;
@@ -209,7 +203,6 @@
   .timer-fill.danger{background:linear-gradient(90deg,#ef4444,#dc2626);}
   #timerText{min-width:52px; text-align:left; color:#fde68a;}
 
-  /* ====== صفحه نمدی (تخته بازی) ====== */
   .board-wrap{
     position:relative;
     background:
@@ -227,7 +220,6 @@
     touch-action:none;
     overflow:hidden;
   }
-  /* بافت پرز نمدی */
   .board-wrap::before{
     content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
     opacity:.18;
@@ -249,15 +241,21 @@
   }
   .word-row{
     display:flex; gap:7px; direction:rtl;
-    padding:5px 7px; border-radius:999px;
-    transition:background .3s, transform .2s;
+    padding:5px 8px; border-radius:999px;
+    transition:background .25s, box-shadow .25s, transform .2s;
+    border:2px solid transparent;
+  }
+  .word-row.focused{
+    background:rgba(0,0,0,.18);
+    border-color:rgba(251,191,36,.65);
+    box-shadow:0 0 14px rgba(251,191,36,.35), inset 0 0 10px rgba(251,191,36,.15);
   }
   .word-row.found{
     background:rgba(0,0,0,.22);
     box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
+    border-color:rgba(34,197,94,.4);
   }
 
-  /* ====== خانه‌های دایره‌ای نمدی ====== */
   .cell{
     width:clamp(38px,10.2vw,52px);
     height:clamp(38px,10.2vw,52px);
@@ -310,7 +308,6 @@
   }
   .line-layer{position:absolute; inset:0; pointer-events:none; z-index:1;}
 
-  /* ====== نمایش کلمه در حال کشیدن و پیام ====== */
   .word-display{
     text-align:center; font-size:26px; font-weight:900;
     min-height:36px; margin:10px 0 2px; color:var(--gold);
@@ -322,14 +319,13 @@
     color:var(--muted); font-size:13px; letter-spacing:0; font-weight:600; text-shadow:none;
   }
   .msg{
-    text-align:center; font-size:12px; color:#e7d5b8;
-    min-height:18px; margin:2px 0 6px; font-weight:700;
-    text-shadow:0 1px 2px rgba(0,0,0,.7);
+    text-align:center; font-size:12.5px; color:#fde68a;
+    min-height:20px; margin:2px 0 6px; font-weight:800;
+    text-shadow:0 1px 3px rgba(0,0,0,.85);
   }
   .msg.good{color:#86efac;}
   .msg.bad{color:#fca5a5;}
 
-  /* ====== دکمه‌ها ====== */
   .controls{display:flex; gap:7px; margin-top:6px;}
   .controls + .controls{margin-top:7px;}
   button{
@@ -361,7 +357,6 @@
     font-size:11px; color:var(--muted); font-weight:600;
   }
 
-  /* ====== مودال‌ها ====== */
   .overlay{
     position:fixed; inset:0; background:rgba(10,5,2,.72);
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
@@ -436,7 +431,6 @@
     box-shadow:0 4px 0 #78350f; width:100%; margin-top:8px; flex:none;
   }
 
-  /* ====== افکت امتیاز و سکه ====== */
   .points-float{
     position:fixed; color:#86efac; font-weight:900; font-size:20px;
     pointer-events:none; z-index:100;
@@ -455,7 +449,6 @@
     100%{transform:translateY(-65px) scale(1); opacity:0;}
   }
 
-  /* ====== نقشه مراحل ====== */
   .map-region{
     background:#fffdf7; border:1.5px solid rgba(161,98,7,.25);
     border-radius:14px; padding:9px 10px; margin:7px 0; text-align:right;
@@ -473,7 +466,6 @@
   .map-stage.locked{opacity:.4; pointer-events:none;}
   .map-stage .mstars{font-size:8px; color:#d97706; letter-spacing:1px; line-height:1;}
 
-  /* ====== مودال ظاهر (پوسته، تم، فصل) ====== */
   .appearance-section{
     text-align:right; margin:10px 0; padding-top:8px;
     border-top:1px dashed rgba(161,98,7,.3);
@@ -492,7 +484,6 @@
     color:#292524; border-color:#b45309;
     box-shadow:0 2px 0 #92400e;
   }
-  .choice-btn.locked-skin{opacity:.65;}
   .swatch{
     display:inline-block; width:12px; height:12px; border-radius:50%;
     margin-left:4px; vertical-align:middle; border:1px solid rgba(0,0,0,.25);
@@ -509,7 +500,7 @@
     <div class="title" id="titleEl">بسراق</div>
     <div class="top-right">
       <div class="coin-hud">🪙 <span id="coinDisplay">۰</span></div>
-      <div class="hud"><span><b id="stageNum">۱</b></span></div>
+      <div class="hud"><span>مرحله <b id="stageNum">۱</b></span></div>
       <button class="icon-btn" id="appearanceBtn" title="پوسته و تم">🎨</button>
       <button class="icon-btn" id="mapBtn" title="نقشه مراحل">🗺️</button>
       <button class="icon-btn" id="musicBtn" title="موسیقی">🔊</button>
@@ -530,1075 +521,7 @@
   </div>
 
   <div class="word-display empty" id="wordDisplay">با انگشت روی حروف بکش</div>
-  <div class="msg" id="msg">حروف هر ردیف را با انگشت به هم وصل کن</div>
+  <div class="msg" id="msg">روی یک ردیف انگشت بگذار تا حرف اولش را بگوید</div>
 
   <div class="controls">
-    <button class="hint-btn" id="hintBtn">💡 راهنما (۳)</button>
-    <button id="clearBtn">✖ پاک</button>
-    <button class="shop-btn" id="shopBtn">🛒 فروشگاه</button>
-  </div>
-  <div class="controls">
-    <button class="share-btn" id="shareBtn">📤 اشتراک</button>
-    <button id="resetBtn">🔄 شروع دوباره</button>
-  </div>
-
-  <div class="banner" id="banner">جای تبلیغ</div>
-</div>
-
-<!-- مودال برد/باخت -->
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <div class="stars" id="stars"></div>
-    <h2 id="modalTitle">آفرین!</h2>
-    <p id="modalText"></p>
-    <div class="coin-gain" id="coinGain" style="display:none;"></div>
-    <div class="modal-btns">
-      <button id="nextBtn">مرحله بعد →</button>
-      <button id="shareWinBtn">📤 اشتراک امتیاز</button>
-      <button id="playAgain">دوباره</button>
-    </div>
-  </div>
-</div>
-
-<!-- مودال فروشگاه -->
-<div class="overlay" id="shopOverlay">
-  <div class="modal">
-    <h2>🛒 فروشگاه</h2>
-    <div class="shop-coins">سکه‌های تو: <b id="shopCoins">۰</b> 🪙</div>
-    <div id="shopItems">
-      <button class="shop-item" data-item="shuffle"><span>🎲 شافل حروف</span><span class="price">۲۰ 🪙</span></button>
-      <button class="shop-item" data-item="hint"><span>💡 راهنما اضافه</span><span class="price">۳۰ 🪙</span></button>
-      <button class="shop-item" data-item="time"><span>⏱️ +۳۰ ثانیه</span><span class="price">۴۰ 🪙</span></button>
-      <button class="shop-item" data-item="life"><span>❤️ جان اضافه</span><span class="price">۵۰ 🪙</span></button>
-    </div>
-    <button class="buy-coins-btn" id="buyCoinsBtn">💳 خرید سکه</button>
-    <button class="close-btn" id="shopClose">بستن</button>
-  </div>
-</div>
-
-<!-- مودال خرید سکه -->
-<div class="overlay" id="buyCoinsOverlay">
-  <div class="modal">
-    <h2>💳 خرید سکه</h2>
-    <p>به‌زودی می‌توانی با <b>حساب‌پی</b>، <b>ام‌پیسا</b> و کارت بانکی سکه بخری.</p>
-    <p>فعلاً با بردن مرحله‌ها و چالش روزانه سکه جمع کن! 🪙</p>
-    <button class="close-btn" id="buyCoinsClose">باشه</button>
-  </div>
-</div>
-
-<!-- مودال چالش روزانه -->
-<div class="overlay" id="dailyOverlay">
-  <div class="modal">
-    <h2>📅 چالش روزانه</h2>
-    <p>هر روز یک مرحله مخصوص برای همه بازیکنان!</p>
-    <p>اگر امروز تمامش کنی: <b>+۵۰ سکه</b> جایزه 🪙</p>
-    <div class="modal-btns">
-      <button id="dailyStart" style="background:linear-gradient(180deg,#fde68a,#f59e0b);color:#292524;font-size:14px;padding:12px;border:0;box-shadow:0 4px 0 #92400e;">شروع چالش</button>
-      <button class="close-btn" id="dailyCancel">بعداً</button>
-    </div>
-  </div>
-</div>
-
-<!-- مودال نقشه مراحل -->
-<div class="overlay" id="mapOverlay">
-  <div class="modal" style="text-align:right;width:min(420px,94vw);">
-    <h2 style="text-align:center;">🗺️ نقشه مراحل</h2>
-    <div id="mapBody"></div>
-    <button class="close-btn" id="mapClose">بستن</button>
-  </div>
-</div>
-
-<!-- مودال ظاهر و پوسته‌ها -->
-<div class="overlay" id="appearanceOverlay">
-  <div class="modal">
-    <h2>🎨 ظاهر بازی</h2>
-
-    <div class="appearance-section">
-      <h4>🌗 تم</h4>
-      <div class="choice-row">
-        <button class="choice-btn" id="themeLight">☀️ روز</button>
-        <button class="choice-btn" id="themeDark">🌙 شبانه</button>
-      </div>
-    </div>
-
-    <div class="appearance-section">
-      <h4>🍂 افکت فصلی</h4>
-      <div class="choice-row three">
-        <button class="choice-btn" data-season="auto">خودکار</button>
-        <button class="choice-btn" data-season="spring">🌸 بهار</button>
-        <button class="choice-btn" data-season="autumn">🍂 پاییز</button>
-        <button class="choice-btn" data-season="winter">❄️ زمستان</button>
-        <button class="choice-btn" data-season="fireflies">✨ شب‌تاب</button>
-        <button class="choice-btn" data-season="none">✖ بدون</button>
-      </div>
-    </div>
-
-    <div class="appearance-section">
-      <h4>🧶 پوسته نمد/کاشی</h4>
-      <div class="choice-row">
-        <button class="choice-btn" data-skin="teal">
-          <span class="swatch" style="background:#0f766e"></span>فیروزه‌ای نمدی
-        </button>
-        <button class="choice-btn" data-skin="leather">
-          <span class="swatch" style="background:#92400e"></span>چرم قهوه‌ای
-        </button>
-        <button class="choice-btn" data-skin="ruby" id="skinRubyBtn">
-          <span class="swatch" style="background:#be123c"></span>یاقوت انار (۸۰🪙)
-        </button>
-        <button class="choice-btn" data-skin="gold" id="skinGoldBtn">
-          <span class="swatch" style="background:#ca8a04"></span>طلایی نوروز (۱۵۰🪙)
-        </button>
-      </div>
-    </div>
-
-    <button class="close-btn" id="appearanceClose">بستن</button>
-  </div>
-</div>
-
-<script>
-const PD = "۰۱۲۳۴۵۶۷۸۹";
-const fa = n => String(n).replace(/\d/g, d => PD[+d]);
-
-function normalize(s){
-  return s
-    .replace(/ي/g,"ی")
-    .replace(/ك/g,"ک")
-    .replace(/[\u064B-\u065F\u0670]/g,"")
-    .replace(/\u200c/g,"")
-    .replace(/\s+/g,"")
-    .trim();
-}
-
-/* ================== ۲۰۰ کلمه تأییدشده دری ================== */
-const RAW_DICT = [
-  "خانه","دسترخوان","کرسی","قالین","چادر","آشپزخانه","اتاق","بام","حویلی","صحن","دروازه","چوکی","تخت","بستر","لحاف","بالشت","پرده","آینه","چراغ","فانوس",
-  "بابه","کاکا","کاکه","برادر","خواهر","ماما","عمه","نیکه","عروس","مهمان",
-  "رفیق","همسایه","کاروان",
-  "مکتب","صنف","معلم","شاگرد","قلم","دفتر","تخته","درس","رخصتی","استاد","کتابخانه","امتحان","نتیجه","زنگ","تفریح","ورزش","چوک","کتابچه",
-  "کابل","هرات","بلخ","کندز","بامیان","غزنی","ننگرهار","پکتیا","خوست","فراه","نیمروز","بدخشان","تخار","سمنگان","سرپل","جوزجان","فاریاب","بادغیس","دایکندی","لوگر","وردک","پروان","قندهار","چاریکار",
-  "بازار","سرک","مناره","قلعه","کاریز","مسجد","مزار","کوتل",
-  "کوه","دریا","باغ","درخت","گل","آفتاب","ماه","ستاره","باران","برف","آسمان","ابر","باد","طوفان","سیلاب","چشمه","جوی","تپه","دشت","چمن","علف","کاه","دره","رود",
-  "گاو","گوسفند","اسب","مرغ","سگ","گربه","شیر","پلنگ","گرگ","روباه","خرگوش","آهو","مار","عقاب","کبوتر","بلبل","شتر","الاغ","ماهی","گنجشک",
-  "نان","چای","پلو","کباب","شوربا","تربوز","قابلی","آش","دوغ","شیرینی","کلوچه","روغن","پنیر","ماست","انار","سیب","ناک","انگور","کشمش","زردالو","شفتالو","خربزه","کچالو","پیاز","گندم","آشک","منتو","دال","ماش","کدو","لوبیا","بادام","جلغوزه","بولانی","سمنک","دریشی","مسکه","قروت","کیچیری",
-  "پیراهن","تنبان","واسکت","چپن","پتو","کلاه","پکول","دستمال","چپلی","تسبیح","شال","شانه","پیاله","لنگی",
-  "جرگه","ملا","قصاب","بقال","نانوا",
-  "وطن","ترقی","آزادی","استقلال","پامیر",
-  "پشتو","ازبک","هزاره","سادات","میله","یلدا",
-  "زکام","تیار","پیسه","جوره"
-];
-const DICT = [];
-const _seenNorm = new Set();
-for(const w of RAW_DICT){
-  const nw = normalize(w);
-  if(_seenNorm.has(nw)) continue;
-  _seenNorm.add(nw);
-  DICT.push(w);
-}
-const DICT_NORM = new Set(DICT.map(normalize));
-
-/* ================== PRNG و شافل ================== */
-function mulberry32(a){
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-function shuffleWithRng(arr, rng){
-  const a = [...arr];
-  for(let i=a.length-1; i>0; i--){
-    const j = Math.floor(rng() * (i+1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function scrambleIntervalExpansion(letters, rng){
-  const n = letters.length;
-  const start = 1 + Math.floor(rng() * (n - 2));
-  const positions = [start];
-  let L = start, R = start;
-  for(let k=1; k<n; k++){
-    const canLeft = L > 0, canRight = R < n - 1;
-    let goLeft;
-    if(canLeft && canRight) goLeft = rng() < 0.5;
-    else goLeft = canLeft;
-    if(goLeft){ L--; positions.push(L); }
-    else { R++; positions.push(R); }
-  }
-  const arranged = new Array(n);
-  for(let k=0; k<n; k++) arranged[positions[k]] = letters[k];
-  return arranged;
-}
-
-/* ================== موزیک و صدا ================== */
-let audioCtx = null, musicMaster = null, musicOn = true, musicTimer = null, nextNoteTime = 0, stepIndex = 0;
-function initAudio(){
-  if(!audioCtx && (window.AudioContext || window.webkitAudioContext)){
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    musicMaster = audioCtx.createGain();
-    musicMaster.gain.value = 0.14;
-    musicMaster.connect(audioCtx.destination);
-  }
-}
-function playTone(freq, start, dur, type, vol, dest){
-  if(!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = type || "triangle";
-  osc.frequency.setValueAtTime(freq, start);
-  g.gain.setValueAtTime(0.0001, start);
-  g.gain.linearRampToValueAtTime(vol || 0.08, start + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(g);
-  g.connect(dest || musicMaster || audioCtx.destination);
-  osc.start(start);
-  osc.stop(start + dur + 0.02);
-}
-function playPerc(start, freq, dur, vol){
-  if(!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq || 120, start);
-  osc.frequency.exponentialRampToValueAtTime(40, start + dur);
-  g.gain.setValueAtTime(vol || 0.05, start);
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(g); g.connect(musicMaster);
-  osc.start(start); osc.stop(start + dur + 0.01);
-}
-const BPM = 112;
-const STEP_DUR = (60 / BPM) / 2;
-const MELODY = [
-  587.33,0,698.46,0, 783.99,0,880,0, 783.99,0,698.46,0, 587.33,0,523.25,0,
-  440,0,523.25,0, 587.33,0,698.46,0, 587.33,0,523.25,0, 440,0,392,0,
-  523.25,0,587.33,0, 659.25,0,783.99,0, 880,0,783.99,0, 659.25,0,587.33,0,
-  440,0,523.25,0, 659.25,0,783.99,0, 880,0,1046.5,0, 880,0,783.99,0,
-  1174.66,0,1046.5,0, 880,0,783.99,0, 698.46,0,783.99,0, 880,0,783.99,0,
-  659.25,0,783.99,0, 880,0,987.77,0, 880,0,783.99,0, 659.25,0,587.33,0,
-  523.25,0,659.25,0, 783.99,0,880,0, 1046.5,0,880,0, 783.99,0,659.25,0,
-  587.33,0,523.25,0, 440,0,523.25,0, 587.33,0,659.25,0, 587.33,0,0,0
-];
-const BASS = [146.83,146.83,130.81,130.81,116.54,116.54,146.83,146.83];
-const ARP = [293.66,349.23,440,523.25];
-function scheduleMusic(){
-  if(!audioCtx || !musicOn) return;
-  while(nextNoteTime < audioCtx.currentTime + 0.15){
-    const s = stepIndex % 128, bar = Math.floor(s/16), beatInBar = s%16;
-    const note = MELODY[s];
-    if(note) playTone(note, nextNoteTime, 0.28, "triangle", 0.09);
-    if(beatInBar % 4 === 2) playTone(ARP[(bar + beatInBar) % ARP.length] * 0.5, nextNoteTime, 0.22, "sine", 0.04);
-    if(beatInBar === 0 || beatInBar === 8){
-      playTone(BASS[bar % BASS.length], nextNoteTime, 0.5, "sawtooth", 0.045);
-      playPerc(nextNoteTime, 95, 0.12, 0.06);
-    }
-    if(beatInBar === 4 || beatInBar === 12) playPerc(nextNoteTime, 140, 0.07, 0.04);
-    if(beatInBar % 2 === 1) playPerc(nextNoteTime, 1800, 0.025, 0.012);
-    nextNoteTime += STEP_DUR;
-    stepIndex++;
-  }
-}
-function startMusic(){
-  initAudio();
-  if(!audioCtx || musicTimer) return;
-  nextNoteTime = audioCtx.currentTime + 0.05;
-  musicTimer = setInterval(scheduleMusic, 35);
-}
-function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
-function toggleMusic(){
-  initAudio();
-  musicOn = !musicOn;
-  document.getElementById("musicBtn").textContent = musicOn ? "🔊" : "🔇";
-  if(musicOn){
-    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    startMusic();
-  } else stopMusic();
-}
-function sfxLetter(){ initAudio(); if(!audioCtx) return; playTone(880, audioCtx.currentTime, 0.05, "sine", 0.06, audioCtx.destination); }
-function sfxSuccess(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [523,659,784].forEach((f,i)=>playTone(f, t+i*0.07, 0.15, "triangle", 0.11, audioCtx.destination)); }
-function sfxError(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(180, t, 0.18, "sawtooth", 0.12, audioCtx.destination); playTone(130, t+0.1, 0.2, "sawtooth", 0.12, audioCtx.destination); }
-function sfxWin(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [523,659,784,1047,1319].forEach((f,i)=>playTone(f, t+i*0.09, 0.22, "triangle", 0.12, audioCtx.destination)); }
-function sfxLose(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [392,330,262].forEach((f,i)=>playTone(f, t+i*0.15, 0.25, "sawtooth", 0.1, audioCtx.destination)); }
-function sfxCoin(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(880, t, 0.06, "sine", 0.08, audioCtx.destination); playTone(1320, t+0.05, 0.08, "sine", 0.08, audioCtx.destination); }
-function vibrate(p){ if(navigator.vibrate) navigator.vibrate(p); }
-
-/* ================== ذخیره پیشرفت (با حفظ داده قبلی) ================== */
-const TOTAL_STAGES = 50;
-const OLD_SAVE_KEY = "bsraq_v13";
-const SAVE_KEY = "bsraq_v14";
-let save = {
-  unlocked: 1, best: {}, stars: {}, coins: 0,
-  lastDailyDate: null, initialized: false,
-  stagePlans: {}, dailyPlans: {},
-  darkMode: false, season: "auto", skin: "teal",
-  ownedSkins: ["teal", "leather"]
-};
-function loadSave(){
-  try {
-    const oldRaw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
-    if(oldRaw) save = Object.assign(save, JSON.parse(oldRaw));
-  } catch(e) {}
-  if(!save.stars) save.stars = {};
-  if(!save.stagePlans) save.stagePlans = {};
-  if(!save.dailyPlans) save.dailyPlans = {};
-  if(!save.best) save.best = {};
-  if(!save.unlocked) save.unlocked = 1;
-  if(!Array.isArray(save.ownedSkins)) save.ownedSkins = ["teal", "leather"];
-  if(!save.skin) save.skin = "teal";
-  if(!save.season) save.season = "auto";
-  if(!save.initialized){
-    save.coins = 100;
-    save.initialized = true;
-    persistSave();
-  }
-}
-function persistSave(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
-function addCoins(n){ save.coins += n; persistSave(); updateCoinDisplay(); }
-function spendCoins(n){
-  if(save.coins < n) return false;
-  save.coins -= n;
-  persistSave();
-  updateCoinDisplay();
-  return true;
-}
-function updateCoinDisplay(){
-  document.getElementById("coinDisplay").textContent = fa(save.coins);
-  document.getElementById("shopCoins").textContent = fa(save.coins);
-}
-
-/* ================== اعمال تم / پوسته / فصل ================== */
-function applyAppearance(){
-  document.body.classList.toggle("dark-mode", !!save.darkMode);
-  document.body.classList.remove("skin-teal", "skin-leather", "skin-ruby", "skin-gold");
-  document.body.classList.add("skin-" + (save.skin || "teal"));
-  applySeason();
-  updateAppearanceUI();
-}
-function applySeason(){
-  const layer = document.getElementById("seasonLayer");
-  layer.innerHTML = "";
-  let mode = save.season || "auto";
-  if(mode === "auto"){
-    const m = new Date().getMonth() + 1;
-    if(m >= 3 && m <= 5) mode = "spring";
-    else if(m >= 6 && m <= 8) mode = "fireflies";
-    else if(m >= 9 && m <= 11) mode = "autumn";
-    else mode = "winter";
-  }
-  if(mode === "none") return;
-
-  let chars = [], count = 16, fontSize = 18;
-  if(mode === "spring"){ chars = ["🌸","🌺","🌷"]; count = 18; }
-  else if(mode === "autumn"){ chars = ["🍂","🍁","🍃"]; count = 18; }
-  else if(mode === "winter"){ chars = ["❄️","❄","•"]; count = 22; fontSize = 16; }
-  else if(mode === "fireflies"){ chars = ["✨","•","✦"]; count = 20; fontSize = 14; }
-
-  for(let i=0; i<count; i++){
-    const p = document.createElement("div");
-    p.className = "season-p";
-    p.textContent = chars[Math.floor(Math.random()*chars.length)];
-    p.style.left = (Math.random()*100) + "vw";
-    p.style.fontSize = (fontSize * (0.7 + Math.random()*0.7)) + "px";
-    p.style.animationDuration = (9 + Math.random()*12) + "s";
-    p.style.animationDelay = (-Math.random()*15) + "s";
-    p.style.setProperty("--drift", ((Math.random()*140)-70) + "px");
-    p.style.setProperty("--rot", ((Math.random()*360)-180) + "deg");
-    p.style.opacity = 0.7 + Math.random()*0.3;
-    if(mode === "fireflies"){
-      p.style.filter = "drop-shadow(0 0 6px #fde68a)";
-    }
-    layer.appendChild(p);
-  }
-}
-
-/* ================== ساخت مرحله بدون تکرار ================== */
-function getStageSpec(id){
-  if(id <= 3) return { wordCount: 3, minLen: 3, maxLen: 4 };
-  if(id <= 10) return { wordCount: 4, minLen: 3, maxLen: 5 };
-  if(id <= 25) return { wordCount: 4, minLen: 3, maxLen: 6 };
-  if(id <= 40) return { wordCount: 4, minLen: 4, maxLen: 6 };
-  return { wordCount: 4, minLen: 4, maxLen: 7 };
-}
-function pickWordsForStage(id, spec){
-  const rng = mulberry32(id * 7919 + 13 + 777);
-  const candidates = DICT.filter(w => w.length >= spec.minLen && w.length <= spec.maxLen);
-  const usedGlobal = new Set();
-  Object.values(save.stagePlans).forEach(arr => arr.forEach(w => usedGlobal.add(normalize(w))));
-  const pool = candidates.filter(w => !usedGlobal.has(normalize(w)));
-  const shuffled = shuffleWithRng(pool, rng);
-  const chosen = [];
-  const local = new Set();
-  for(const w of shuffled){
-    const nw = normalize(w);
-    if(local.has(nw)) continue;
-    local.add(nw);
-    chosen.push(w);
-    if(chosen.length >= spec.wordCount) break;
-  }
-  if(chosen.length < spec.wordCount){
-    const fallback = shuffleWithRng(candidates.filter(w => !local.has(normalize(w))), rng);
-    for(const w of fallback){
-      const nw = normalize(w);
-      if(local.has(nw)) continue;
-      local.add(nw);
-      chosen.push(w);
-      if(chosen.length >= spec.wordCount) break;
-    }
-  }
-  return chosen;
-}
-function getStagePlan(id){
-  const spec = getStageSpec(id);
-  const existing = save.stagePlans[id];
-  if(existing && existing.length >= spec.wordCount) return existing;
-  const words = pickWordsForStage(id, spec);
-  save.stagePlans[id] = words;
-  persistSave();
-  return words;
-}
-function buildLevelFromWords(words, seed){
-  const rng = mulberry32(seed);
-  const rows = words.map(w => {
-    const letters = [...w];
-    const scrambled = scrambleIntervalExpansion(letters, rng);
-    return { word: w, letters: scrambled, found: false };
-  });
-  return { rows };
-}
-function getDailyPlan(dateStr){
-  const spec = { wordCount: 4, minLen: 3, maxLen: 6 };
-  const existing = save.dailyPlans[dateStr];
-  if(existing && existing.length >= spec.wordCount) return existing;
-  const rng = mulberry32(parseInt(dateStr.replace(/-/g, "")) + 555);
-  const candidates = DICT.filter(w => w.length >= spec.minLen && w.length <= spec.maxLen);
-  const exclude = new Set();
-  Object.values(save.stagePlans).forEach(arr => arr.forEach(w => exclude.add(normalize(w))));
-  const otherDates = Object.keys(save.dailyPlans).filter(d => d !== dateStr).sort();
-  otherDates.slice(-7).forEach(d => save.dailyPlans[d].forEach(w => exclude.add(normalize(w))));
-  let pool = candidates.filter(w => !exclude.has(normalize(w)));
-  let shuffled = shuffleWithRng(pool, rng);
-  const chosen = [];
-  const local = new Set();
-  for(const w of shuffled){
-    const nw = normalize(w);
-    if(local.has(nw)) continue;
-    local.add(nw);
-    chosen.push(w);
-    if(chosen.length >= spec.wordCount) break;
-  }
-  if(chosen.length < spec.wordCount){
-    const fallback = shuffleWithRng(candidates.filter(w => !local.has(normalize(w))), rng);
-    for(const w of fallback){
-      const nw = normalize(w);
-      if(local.has(nw)) continue;
-      local.add(nw);
-      chosen.push(w);
-      if(chosen.length >= spec.wordCount) break;
-    }
-  }
-  save.dailyPlans[dateStr] = chosen;
-  persistSave();
-  return chosen;
-}
-
-/* ================== وضعیت بازی ================== */
-let currentStage = 1, gameMode = "stage", dailyDateStr = null, level = null;
-let selected = [], isDragging = false, currentRowIdx = -1;
-let hintAvailable = 3, mistakes = 0, score = 0, lives = 3;
-let timeLeft = 90, maxTime = 90, timerInterval = null, gameOver = false;
-let bonusFound = new Set(), currentStars = 0;
-
-const boardEl = document.getElementById("board");
-const lineLayer = document.getElementById("lineLayer");
-const boardWrap = document.getElementById("boardWrap");
-
-function renderAll(){ renderBoard(); renderHud(); updateWordDisplay(); drawLines(); }
-function renderBoard(){
-  boardEl.innerHTML = "";
-  level.rows.forEach((row, rIdx) => {
-    const rowEl = document.createElement("div");
-    rowEl.className = "word-row" + (row.found ? " found" : "");
-    rowEl.dataset.row = rIdx;
-    const letters = row.found ? [...row.word] : row.letters;
-    letters.forEach((ch, cIdx) => {
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      if(row.found) cell.classList.add("found");
-      if(isSelected(rIdx, cIdx)) cell.classList.add("selected");
-      cell.textContent = ch;
-      cell.dataset.row = rIdx;
-      cell.dataset.col = cIdx;
-      rowEl.appendChild(cell);
-    });
-    boardEl.appendChild(rowEl);
-  });
-}
-function renderHud(){
-  document.getElementById("stageNum").textContent = gameMode === "daily" ? "روزانه" : fa(currentStage);
-  document.getElementById("hearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
-  const hb = document.getElementById("hintBtn");
-  hb.textContent = "💡 راهنما (" + fa(Math.max(0, hintAvailable)) + ")";
-  hb.disabled = hintAvailable <= 0;
-  updateTimerUI();
-}
-function updateTimerUI(){
-  const pct = Math.max(0, Math.min(100, (timeLeft / maxTime) * 100));
-  const fill = document.getElementById("timerFill");
-  fill.style.width = pct + "%";
-  fill.className = "timer-fill" + (timeLeft <= 15 ? " danger" : timeLeft <= 35 ? " warn" : "");
-  document.getElementById("timerText").textContent = "⏱️ " + fa(Math.ceil(timeLeft));
-}
-function isSelected(rIdx, cIdx){ return selected.some(s => s.row === rIdx && s.col === cIdx); }
-function updateWordDisplay(){
-  const el = document.getElementById("wordDisplay");
-  if(selected.length === 0){ el.textContent = "با انگشت روی حروف بکش"; el.classList.add("empty"); return; }
-  const rIdx = selected[0].row;
-  const row = level.rows[rIdx];
-  el.textContent = selected.map(s => row.letters[s.col]).join("");
-  el.classList.remove("empty");
-}
-function drawLines(){
-  const wrapRect = boardWrap.getBoundingClientRect();
-  lineLayer.setAttribute("viewBox", `0 0 ${wrapRect.width} ${wrapRect.height}`);
-  lineLayer.innerHTML = "";
-  if(selected.length < 2) return;
-  const points = selected.map(s => {
-    const cellEl = boardEl.querySelector(`.cell[data-row="${s.row}"][data-col="${s.col}"]`);
-    if(!cellEl) return null;
-    const r = cellEl.getBoundingClientRect();
-    return { x: r.left - wrapRect.left + r.width/2, y: r.top - wrapRect.top + r.height/2 };
-  }).filter(Boolean);
-  if(points.length < 2) return;
-  const d = points.map((p, i) => (i === 0 ? "M" : "L") + p.x + " " + p.y).join(" ");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", "#fde68a");
-  path.setAttribute("stroke-width", "8");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  path.setAttribute("opacity", "0.9");
-  path.style.filter = "drop-shadow(0 0 6px #f59e0b)";
-  lineLayer.appendChild(path);
-}
-function getTodayStr(){
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,'0') + "-" + String(d.getDate()).padStart(2,'0');
-}
-function renderStageSelector(){
-  const box = document.getElementById("stageRow");
-  box.innerHTML = "";
-  const today = getTodayStr();
-  const dailyBtn = document.createElement("button");
-  dailyBtn.className = "stage-btn daily-btn";
-  if(gameMode === "daily") dailyBtn.classList.add("current");
-  if(save.lastDailyDate === today) dailyBtn.classList.add("done");
-  dailyBtn.textContent = "📅 روزانه";
-  dailyBtn.addEventListener("click", () => {
-    if(save.lastDailyDate === today){ setMsg("چالش امروز را تمام کردی! فردا برگرد",""); return; }
-    showDailyModal();
-  });
-  box.appendChild(dailyBtn);
-  for(let id=1; id<=TOTAL_STAGES; id++){
-    const btn = document.createElement("button");
-    btn.className = "stage-btn";
-    btn.textContent = fa(id);
-    if(save.stars[id]) btn.classList.add("done");
-    if(gameMode === "stage" && id === currentStage) btn.classList.add("current");
-    if(id > save.unlocked) btn.classList.add("locked");
-    btn.addEventListener("click", () => {
-      if(id <= save.unlocked) startStage(id);
-      else setMsg("اول مرحله‌های قبل را تمام کن","bad");
-    });
-    box.appendChild(btn);
-  }
-  setTimeout(() => {
-    const cur = box.querySelector(".current");
-    if(cur) cur.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }, 50);
-}
-function setMsg(text, cls){
-  const el = document.getElementById("msg");
-  el.textContent = text;
-  el.className = "msg" + (cls ? " " + cls : "");
-}
-function getCellFromPoint(clientX, clientY){
-  const el = document.elementFromPoint(clientX, clientY);
-  if(!el) return null;
-  const cell = el.closest(".cell");
-  if(!cell) return null;
-  return { row: +cell.dataset.row, col: +cell.dataset.col, el: cell };
-}
-
-boardWrap.addEventListener("pointerdown", e => {
-  if(gameOver) return;
-  initAudio();
-  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  if(musicOn && !musicTimer) startMusic();
-  const info = getCellFromPoint(e.clientX, e.clientY);
-  if(!info) return;
-  const row = level.rows[info.row];
-  if(row.found) return;
-  isDragging = true;
-  currentRowIdx = info.row;
-  selected = [{ row: info.row, col: info.col }];
-  boardWrap.setPointerCapture(e.pointerId);
-  sfxLetter(); vibrate(8);
-  renderBoard(); updateWordDisplay(); drawLines();
-});
-boardWrap.addEventListener("pointermove", e => {
-  if(!isDragging) return;
-  const info = getCellFromPoint(e.clientX, e.clientY);
-  if(!info) return;
-  if(info.row !== currentRowIdx) return;
-  const row = level.rows[info.row];
-  if(row.found) return;
-  if(isSelected(info.row, info.col)) return;
-  selected.push({ row: info.row, col: info.col });
-  sfxLetter(); vibrate(6);
-  renderBoard(); updateWordDisplay(); drawLines();
-});
-boardWrap.addEventListener("pointerup", () => {
-  if(!isDragging) return;
-  isDragging = false;
-  checkSwipe();
-});
-boardWrap.addEventListener("pointercancel", () => {
-  if(!isDragging) return;
-  isDragging = false;
-  selected = []; currentRowIdx = -1;
-  renderBoard(); updateWordDisplay(); drawLines();
-});
-
-function checkSwipe(){
-  if(selected.length < 3){
-    selected = []; currentRowIdx = -1;
-    renderBoard(); updateWordDisplay(); drawLines();
-    return;
-  }
-  const rIdx = selected[0].row;
-  const row = level.rows[rIdx];
-  const letters = selected.map(s => row.letters[s.col]).join("");
-  const norm = normalize(letters);
-  if(norm === normalize(row.word)){
-    row.found = true;
-    const pts = baseScore(row.word) * 2;
-    score += pts;
-    timeLeft = Math.min(maxTime, timeLeft + 6);
-    sfxSuccess(); vibrate([20, 30, 40]);
-    setMsg("آفرین! «" + row.word + "» درست شد! +" + fa(pts) + " +۶ ثانیه","good");
-    const rect = boardWrap.getBoundingClientRect();
-    pointsFloat(rect.left + rect.width/2, rect.top + rect.height/2 - 20, "+" + fa(pts));
-    selected = []; currentRowIdx = -1;
-    renderAll();
-    if(level.rows.every(r => r.found)) setTimeout(() => endGame(true), 450);
-    return;
-  }
-  if(DICT_NORM.has(norm) && !bonusFound.has(norm)){
-    bonusFound.add(norm);
-    const pts = Math.round(baseScore(norm) * 0.5);
-    score += pts;
-    timeLeft = Math.min(maxTime, timeLeft + 2);
-    addCoins(5);
-    sfxSuccess(); sfxCoin();
-    const r2 = boardWrap.getBoundingClientRect();
-    coinFloat(r2.left + r2.width/2, r2.top + 60, "+۵ 🪙");
-    setMsg("کلمه جایزه! «" + letters + "» +" + fa(pts) + " امتیاز و +۵ سکه","good");
-    selected = []; currentRowIdx = -1;
-    renderAll();
-    return;
-  }
-  lives--;
-  timeLeft = Math.max(0, timeLeft - 3);
-  sfxError(); vibrate([30, 50, 30]);
-  setMsg("«" + letters + "» درست نیست! (-۱ جان، -۳ ثانیه)","bad");
-  selected.forEach(s => {
-    const el = boardEl.querySelector(`.cell[data-row="${s.row}"][data-col="${s.col}"]`);
-    if(el){ el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 420); }
-  });
-  selected = []; currentRowIdx = -1;
-  renderAll();
-  if(lives <= 0 || timeLeft <= 0) setTimeout(() => endGame(false), 400);
-}
-function baseScore(word){
-  const len = word.length;
-  if(len === 3) return 100;
-  if(len === 4) return 200;
-  if(len === 5) return 350;
-  if(len === 6) return 550;
-  if(len === 7) return 800;
-  return 1100;
-}
-function pointsFloat(x, y, text){
-  const el = document.createElement("div");
-  el.className = "points-float";
-  el.textContent = text;
-  el.style.left = x + "px"; el.style.top = y + "px";
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(), 1000);
-}
-function coinFloat(x, y, text){
-  const el = document.createElement("div");
-  el.className = "coin-float";
-  el.textContent = text;
-  el.style.left = x + "px"; el.style.top = y + "px";
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(), 1200);
-}
-
-document.getElementById("hintBtn").addEventListener("click", () => {
-  if(gameOver) return;
-  if(hintAvailable <= 0){ setMsg("راهنماهای این مرحله تمام شد — از فروشگاه اضافه کن","bad"); return; }
-  const unfound = level.rows.map((r, i) => ({...r, idx: i})).filter(r => !r.found);
-  if(unfound.length === 0){ setMsg("همه کلمه‌ها پیدا شدند","good"); return; }
-  unfound.sort((a, b) => a.word.length - b.word.length);
-  const target = unfound[0];
-  hintAvailable--;
-  timeLeft = Math.max(0, timeLeft - 5);
-  renderHud();
-  const firstLetter = [...target.word][0];
-  const rowEl = boardEl.querySelector(`.word-row[data-row="${target.idx}"]`);
-  if(rowEl){
-    [...rowEl.children].forEach(cell => {
-      if(cell.textContent === firstLetter){
-        cell.classList.add("hint-glow");
-        setTimeout(() => cell.classList.remove("hint-glow"), 3000);
-      }
-    });
-  }
-  setMsg("راهنما: کلمه " + fa(target.word.length) + " حرفی است و با «" + firstLetter + "» شروع می‌شود (-۵ ثانیه)","good");
-});
-
-document.getElementById("clearBtn").addEventListener("click", () => {
-  if(gameOver) return;
-  selected = []; currentRowIdx = -1;
-  renderBoard(); updateWordDisplay(); drawLines();
-  setMsg("انتخاب پاک شد","");
-});
-
-/* ================== فروشگاه ================== */
-const shopOverlay = document.getElementById("shopOverlay");
-const buyCoinsOverlay = document.getElementById("buyCoinsOverlay");
-const dailyOverlay = document.getElementById("dailyOverlay");
-const mapOverlay = document.getElementById("mapOverlay");
-const appearanceOverlay = document.getElementById("appearanceOverlay");
-
-document.getElementById("shopBtn").addEventListener("click", () => {
-  if(gameOver){ setMsg("اول مرحله را تمام کن","bad"); return; }
-  updateCoinDisplay();
-  refreshShopItems();
-  shopOverlay.classList.add("show");
-});
-function refreshShopItems(){
-  document.querySelectorAll(".shop-item").forEach(btn => {
-    const item = btn.dataset.item;
-    if(item === "life" && lives >= 3) btn.classList.add("disabled");
-    else btn.classList.remove("disabled");
-  });
-}
-document.querySelectorAll(".shop-item").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const item = btn.dataset.item;
-    if(item === "shuffle"){
-      if(spendCoins(20)){
-        level.rows.forEach(row => {
-          if(row.found) return;
-          const rng = mulberry32(Date.now() + Math.random()*10000);
-          row.letters = scrambleIntervalExpansion([...row.word], rng);
-        });
-        sfxCoin(); renderBoard();
-        setMsg("حروف شافل شد","good");
-        refreshShopItems();
-      } else setMsg("سکه کافی نیست","bad");
-    } else if(item === "hint"){
-      if(spendCoins(30)){ hintAvailable++; renderHud(); sfxCoin(); setMsg("+۱ راهنما اضافه شد","good"); refreshShopItems(); }
-      else setMsg("سکه کافی نیست","bad");
-    } else if(item === "time"){
-      if(spendCoins(40)){ timeLeft += 30; updateTimerUI(); sfxCoin(); setMsg("+۳۰ ثانیه","good"); refreshShopItems(); }
-      else setMsg("سکه کافی نیست","bad");
-    } else if(item === "life"){
-      if(lives >= 3){ setMsg("جان پر است","bad"); return; }
-      if(spendCoins(50)){ lives++; renderHud(); sfxCoin(); setMsg("+۱ جان اضافه شد","good"); refreshShopItems(); }
-      else setMsg("سکه کافی نیست","bad");
-    }
-  });
-});
-document.getElementById("shopClose").addEventListener("click", () => shopOverlay.classList.remove("show"));
-document.getElementById("buyCoinsBtn").addEventListener("click", () => {
-  shopOverlay.classList.remove("show");
-  buyCoinsOverlay.classList.add("show");
-});
-document.getElementById("buyCoinsClose").addEventListener("click", () => buyCoinsOverlay.classList.remove("show"));
-
-/* ================== چالش روزانه ================== */
-function showDailyModal(){
-  if(save.lastDailyDate === getTodayStr()){ setMsg("چالش امروز را تمام کردی — فردا بیا!","good"); return; }
-  dailyOverlay.classList.add("show");
-}
-document.getElementById("dailyStart").addEventListener("click", () => { dailyOverlay.classList.remove("show"); startDaily(); });
-document.getElementById("dailyCancel").addEventListener("click", () => dailyOverlay.classList.remove("show"));
-
-/* ================== نقشه مراحل ================== */
-const MAP_REGIONS = [
-  { from: 1, to: 8, title: "بخش ۱", sub: "مرحله‌های آغازین" },
-  { from: 9, to: 16, title: "بخش ۲", sub: "کلمات تازه" },
-  { from: 17, to: 24, title: "بخش ۳", sub: "چالش بیشتر" },
-  { from: 25, to: 32, title: "بخش ۴", sub: "کلمات طولانی" },
-  { from: 33, to: 40, title: "بخش ۵", sub: "استادانه" },
-  { from: 41, to: 50, title: "بخش ۶", sub: "فاتحان بسراق" }
-];
-function openMap(){
-  renderMap();
-  mapOverlay.classList.add("show");
-}
-function renderMap(){
-  const body = document.getElementById("mapBody");
-  body.innerHTML = "";
-  MAP_REGIONS.forEach(reg => {
-    const div = document.createElement("div");
-    div.className = "map-region";
-    const h = document.createElement("h3");
-    h.textContent = reg.title;
-    const p = document.createElement("p");
-    p.textContent = reg.sub;
-    div.appendChild(h); div.appendChild(p);
-    const grid = document.createElement("div");
-    grid.className = "map-stages";
-    for(let id=reg.from; id<=reg.to; id++){
-      const btn = document.createElement("button");
-      btn.className = "map-stage";
-      if(gameMode === "stage" && id === currentStage) btn.classList.add("current");
-      if(id > save.unlocked) btn.classList.add("locked");
-      const stars = save.stars[id] || 0;
-      const numSpan = document.createElement("span");
-      numSpan.textContent = fa(id);
-      const starsSpan = document.createElement("span");
-      starsSpan.className = "mstars";
-      starsSpan.textContent = stars ? "★".repeat(stars) : "☆";
-      btn.appendChild(numSpan); btn.appendChild(starsSpan);
-      btn.addEventListener("click", () => {
-        mapOverlay.classList.remove("show");
-        if(id <= save.unlocked) startStage(id);
-        else setMsg("اول مرحله‌های قبل را تمام کن","bad");
-      });
-      grid.appendChild(btn);
-    }
-    div.appendChild(grid);
-    body.appendChild(div);
-  });
-}
-document.getElementById("mapBtn").addEventListener("click", openMap);
-document.getElementById("mapClose").addEventListener("click", () => mapOverlay.classList.remove("show"));
-
-/* ================== ظاهر (پوسته، تم، فصل) ================== */
-function updateAppearanceUI(){
-  document.getElementById("themeLight").classList.toggle("active", !save.darkMode);
-  document.getElementById("themeDark").classList.toggle("active", !!save.darkMode);
-  document.querySelectorAll("[data-season]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.season === (save.season || "auto"));
-  });
-  document.querySelectorAll("[data-skin]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.skin === save.skin);
-  });
-  document.getElementById("skinRubyBtn").textContent = save.ownedSkins.includes("ruby")
-    ? "یاقوت انار" : "یاقوت انار (۸۰🪙)";
-  document.getElementById("skinGoldBtn").textContent = save.ownedSkins.includes("gold")
-    ? "طلایی نوروز" : "طلایی نوروز (۱۵۰🪙)";
-}
-document.getElementById("appearanceBtn").addEventListener("click", () => {
-  updateAppearanceUI();
-  appearanceOverlay.classList.add("show");
-});
-document.getElementById("appearanceClose").addEventListener("click", () => {
-  appearanceOverlay.classList.remove("show");
-});
-document.getElementById("themeLight").addEventListener("click", () => {
-  save.darkMode = false; persistSave(); applyAppearance();
-});
-document.getElementById("themeDark").addEventListener("click", () => {
-  save.darkMode = true; persistSave(); applyAppearance();
-});
-document.querySelectorAll("[data-season]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    save.season = btn.dataset.season; persistSave(); applyAppearance();
-  });
-});
-document.querySelectorAll("[data-skin]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const skin = btn.dataset.skin;
-    if(save.ownedSkins.includes(skin)){
-      save.skin = skin; persistSave(); applyAppearance();
-    } else {
-      const price = skin === "ruby" ? 80 : 150;
-      if(spendCoins(price)){
-        save.ownedSkins.push(skin);
-        save.skin = skin;
-        persistSave(); applyAppearance(); sfxCoin();
-      } else {
-        setMsg("سکه کافی نیست","bad");
-      }
-    }
-  });
-});
-
-/* ================== اشتراک‌گذاری ================== */
-async function shareWin(){
-  const stars = "⭐".repeat(currentStars);
-  const text = `🏆 من در بازی «بسراق» ${gameMode === "daily" ? "چالش روزانه" : "مرحله " + fa(currentStage)} را با ${fa(score)} امتیاز و ${stars} تمام کردم! 🎮\nتو هم امتحان کن: بازی کلمه‌سازی دری`;
-  if(navigator.share){
-    try { await navigator.share({ title: 'بسراق', text }); return; } catch(e) {}
-  }
-  try { await navigator.clipboard.writeText(text); setMsg("متن اشتراک کپی شد!","good"); }
-  catch(e) { alert(text); }
-}
-document.getElementById("shareWinBtn").addEventListener("click", shareWin);
-document.getElementById("shareBtn").addEventListener("click", () => {
-  const text = `🎮 بازی «بسراق» — بازی کلمه‌سازی دری! امتحان کن`;
-  if(navigator.share) navigator.share({ title: 'بسراق', text }).catch(()=>{});
-  else { try { navigator.clipboard.writeText(text); setMsg("متن اشتراک کپی شد!","good"); } catch(e) { setMsg("اشتراک در این مرورگر پشتیبانی نمی‌شود","bad"); } }
-});
-
-/* ================== تایمر ================== */
-function startTimer(){
-  if(timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
-    if(gameOver) return;
-    timeLeft -= 0.25;
-    if(timeLeft <= 0){ timeLeft = 0; updateTimerUI(); endGame(false); return; }
-    updateTimerUI();
-  }, 250);
-}
-
-/* ================== شروع مرحله ================== */
-function startStage(id){
-  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
-  gameMode = "stage";
-  currentStage = id;
-  hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
-  selected = []; currentRowIdx = -1; isDragging = false;
-  bonusFound = new Set(); gameOver = false; currentStars = 0;
-  const plan = getStagePlan(id);
-  level = buildLevelFromWords(plan, id * 7919 + 13);
-  maxTime = 28 + 11 * level.rows.length;
-  timeLeft = maxTime;
-  renderAll(); renderStageSelector(); updateCoinDisplay();
-  setMsg("از هر حرفی شروع کن؛ می‌توانی برگردی و از روی حروفِ قبلی رد شوی","");
-  document.getElementById("overlay").classList.remove("show");
-  startTimer();
-}
-function startDaily(){
-  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
-  gameMode = "daily";
-  dailyDateStr = getTodayStr();
-  hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
-  selected = []; currentRowIdx = -1; isDragging = false;
-  bonusFound = new Set(); gameOver = false; currentStars = 0;
-  const plan = getDailyPlan(dailyDateStr);
-  const seed = parseInt(dailyDateStr.replace(/-/g, ""));
-  level = buildLevelFromWords(plan, seed);
-  maxTime = 90; timeLeft = maxTime;
-  renderAll(); renderStageSelector(); updateCoinDisplay();
-  setMsg("چالش روزانه — همه کلمات را پیدا کن و +۵۰ سکه بگیر","good");
-  document.getElementById("overlay").classList.remove("show");
-  startTimer();
-}
-
-/* ================== پایان بازی ================== */
-function buildStars(count){
-  const box = document.getElementById("stars");
-  box.innerHTML = "";
-  for(let i=0;i<3;i++){
-    const s = document.createElement("span");
-    s.textContent = "★";
-    if(i >= count) s.className = "dim";
-    box.appendChild(s);
-  }
-}
-function endGame(won){
-  if(gameOver) return;
-  gameOver = true;
-  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
-  const overlay = document.getElementById("overlay");
-  const nextBtn = document.getElementById("nextBtn");
-  const coinGain = document.getElementById("coinGain");
-  if(won){
-    const stars = mistakes === 0 && timeLeft > maxTime * 0.3 ? 3 : mistakes <= 3 ? 2 : 1;
-    currentStars = stars;
-    let gained = 0;
-    if(stars === 3) gained += 45;
-    else if(stars === 2) gained += 30;
-    else gained += 15;
-    if(mistakes === 0) gained += 10;
-    let dailyBonus = 0;
-    if(gameMode === "daily" && save.lastDailyDate !== dailyDateStr){
-      dailyBonus = 50;
-      save.lastDailyDate = dailyDateStr;
-      gained += 50;
-    }
-    if(gameMode === "stage"){
-      save.best[currentStage] = Math.max(save.best[currentStage] || 0, score);
-      save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, stars);
-      if(currentStage >= save.unlocked) save.unlocked = Math.min(currentStage + 1, TOTAL_STAGES);
-    }
-    addCoins(gained);
-    sfxCoin();
-    buildStars(stars);
-    document.getElementById("modalTitle").textContent = gameMode === "daily" ? "چالش روزانه تمام شد! 🎉" : "آفرین! 🎉";
-    document.getElementById("modalText").textContent = "امتیاز: " + fa(score) + " · اشتباهات: " + fa(mistakes) + " · زمان باقی‌مانده: " + fa(Math.ceil(timeLeft)) + " ثانیه";
-    coinGain.style.display = "inline-block";
-    coinGain.innerHTML = "🪙 +" + fa(gained) + " سکه" + (dailyBonus ? " (شامل +۵۰ جایزه روزانه!)" : "");
-    if(gameMode === "stage" && currentStage < TOTAL_STAGES){
-      nextBtn.style.display = "block";
-      nextBtn.textContent = "مرحله بعد →";
-      nextBtn.onclick = () => { overlay.classList.remove("show"); startStage(currentStage + 1); };
-    } else nextBtn.style.display = "none";
-    sfxWin(); vibrate([50,30,50,30,80]);
-  } else {
-    buildStars(0);
-    document.getElementById("modalTitle").textContent = lives <= 0 ? "جان‌ها تمام شد!" : "زمان تمام شد!";
-    document.getElementById("modalText").textContent = "امتیاز: " + fa(score) + " · کلمات پیدا شده: " + fa(level.rows.filter(r => r.found).length) + " از " + fa(level.rows.length);
-    coinGain.style.display = "none";
-    nextBtn.style.display = "none";
-    sfxLose(); vibrate([80, 60, 120]);
-  }
-  overlay.classList.add("show");
-  renderStageSelector(); renderHud();
-}
-document.getElementById("playAgain").addEventListener("click", () => {
-  document.getElementById("overlay").classList.remove("show");
-  if(gameMode === "daily") startDaily(); else startStage(currentStage);
-});
-document.getElementById("resetBtn").addEventListener("click", () => {
-  if(gameMode === "daily") startDaily(); else startStage(currentStage);
-});
-document.getElementById("musicBtn").addEventListener("click", toggleMusic);
-
-/* ترفند تستی */
-let titleTaps = 0, titleTapTimer = null;
-document.getElementById("titleEl").addEventListener("click", () => {
-  titleTaps++;
-  if(titleTapTimer) clearTimeout(titleTapTimer);
-  titleTapTimer = setTimeout(() => { titleTaps = 0; }, 1500);
-  if(titleTaps >= 7){ titleTaps = 0; addCoins(500); sfxCoin(); setMsg("🎁 ۵۰۰ سکه تستی اضافه شد!","good"); }
-});
-
-document.addEventListener("pointerdown", () => {
-  initAudio();
-  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  if(musicOn && !musicTimer) startMusic();
-}, { once: true });
-window.addEventListener("resize", () => drawLines());
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
-  });
-}
-
-loadSave();
-applyAppearance();
-updateCoinDisplay();
-startStage(1);
-</script>
-</body>
-</html>
+    <button class="hint-btn" id="hintBtn"
