@@ -11,484 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="بسراق">
-<style>
-  :root{
-    --text:#fef3c7;
-    --muted:#d6bfa3;
-    --green:#22c55e;
-    --gold:#fbbf24;
-    --gold2:#f59e0b;
-    --bad:#ef4444;
-    --wood1:#3b2314;
-    --wood2:#211209;
-    --wood3:#4e2f1b;
-    --mat-bg:#0f5c55;
-    --mat-bg2:#0a433e;
-    --mat-stitch:#5eead4;
-    --tile-c1:#2dd4bf;
-    --tile-c2:#0f766e;
-    --tile-c3:#084c47;
-    --tile-shadow:#052f2c;
-    --panel-bg:rgba(30, 18, 10, .72);
-    --panel-border:rgba(251, 191, 36, .32);
-    --modal-bg:#f6efe2;
-    --modal-text:#292524;
-  }
-
-  body.dark-mode{
-    --wood1:#12161c;
-    --wood2:#090b0f;
-    --wood3:#1b232e;
-    --mat-bg:#1e293b;
-    --mat-bg2:#0f172a;
-    --mat-stitch:#38bdf8;
-    --panel-bg:rgba(15, 23, 42, .78);
-    --panel-border:rgba(56, 189, 248, .35);
-  }
-
-  body.skin-teal{
-    --tile-c1:#2dd4bf; --tile-c2:#0f766e; --tile-c3:#084c47; --tile-shadow:#042624;
-  }
-  body.skin-leather{
-    --tile-c1:#d97706; --tile-c2:#92400e; --tile-c3:#5c2806; --tile-shadow:#3b1903;
-    --mat-bg:#4a2c18; --mat-bg2:#301b0d; --mat-stitch:#fcd34d;
-  }
-  body.skin-ruby{
-    --tile-c1:#fb7185; --tile-c2:#be123c; --tile-c3:#7f1d1d; --tile-shadow:#4c0519;
-    --mat-bg:#5f1330; --mat-bg2:#3d0a1d; --mat-stitch:#fda4af;
-  }
-  body.skin-gold{
-    --tile-c1:#fde047; --tile-c2:#ca8a04; --tile-c3:#854d0e; --tile-shadow:#422006;
-    --mat-bg:#292524; --mat-bg2:#171412; --mat-stitch:#fbbf24;
-  }
-
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
-  body{
-    margin:0; font-family:Tahoma,'Segoe UI',Arial,sans-serif;
-    color:var(--text); user-select:none;
-    background:var(--wood2);
-    display:flex; justify-content:center; align-items:flex-start;
-    min-height:100vh; padding:6px 0 16px;
-    overflow-y:auto; position:relative;
-  }
-
-  #woodBackdrop{
-    position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255, 215, 130, .18), transparent 55%),
-      radial-gradient(ellipse at 15% 85%, rgba(22, 101, 52, .28), transparent 52%),
-      radial-gradient(ellipse at 85% 80%, rgba(15, 118, 110, .25), transparent 50%),
-      repeating-linear-gradient(92deg,
-        var(--wood1) 0px, var(--wood2) 26px,
-        var(--wood3) 54px, var(--wood2) 84px, var(--wood1) 110px);
-  }
-  #woodBackdrop::before{
-    content:""; position:absolute; inset:0;
-    background-image:
-      radial-gradient(ellipse 90px 18px at 20% 30%, rgba(0,0,0,.22), transparent),
-      radial-gradient(ellipse 140px 22px at 75% 65%, rgba(0,0,0,.26), transparent),
-      radial-gradient(ellipse 110px 16px at 45% 85%, rgba(0,0,0,.2), transparent);
-    opacity:.8;
-  }
-  #woodBackdrop::after{
-    content:""; position:absolute; inset:0;
-    background:radial-gradient(circle at 50% 45%, transparent 40%, rgba(0,0,0,.58) 100%);
-  }
-
-  #seasonLayer{
-    position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden;
-  }
-  .season-p{
-    position:absolute; top:-30px; will-change:transform, opacity;
-    animation:seasonFall linear infinite;
-    user-select:none;
-  }
-  @keyframes seasonFall{
-    0%{transform:translate3d(0, -20px, 0) rotate(0deg); opacity:0;}
-    10%{opacity:.85;}
-    90%{opacity:.85;}
-    100%{transform:translate3d(var(--drift, 30px), 105vh, 0) rotate(var(--rot, 180deg)); opacity:0;}
-  }
-
-  #app{width:min(440px,96vw); padding:6px; position:relative; z-index:2;}
-
-  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;}
-  .title{
-    font-size:22px; font-weight:900; letter-spacing:.5px;
-    color:var(--gold);
-    text-shadow:0 2px 0 #78350f, 0 4px 10px rgba(0,0,0,.55);
-    cursor:pointer; user-select:none;
-    padding:2px 4px;
-  }
-  .top-right{display:flex; align-items:center; gap:5px;}
-  .coin-hud{
-    background:rgba(0,0,0,.45); padding:4px 9px; border-radius:16px;
-    border:1.5px solid rgba(251,191,36,.5); font-size:12px; font-weight:800;
-    color:#fde68a; display:flex; align-items:center; gap:3px;
-    box-shadow:inset 0 1px 3px rgba(0,0,0,.5);
-  }
-  .hud{
-    display:flex; gap:6px; font-size:12px; color:var(--muted); font-weight:700;
-    background:rgba(0,0,0,.35); padding:4px 9px; border-radius:14px;
-    border:1px solid rgba(255,255,255,.12);
-  }
-  .hud b{color:var(--gold); font-size:13px;}
-  .icon-btn{
-    width:32px; height:32px; border-radius:50%;
-    border:1.5px solid rgba(251,191,36,.45);
-    background:radial-gradient(circle at 35% 30%, #4e2f1b, #211209);
-    color:#fde68a; cursor:pointer; font-size:15px;
-    display:flex; align-items:center; justify-content:center; padding:0;
-    box-shadow:0 3px 0 rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.2);
-  }
-  .icon-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45);}
-
-  .stage-row{
-    display:flex; gap:5px; overflow-x:auto; padding:4px 2px;
-    scrollbar-width:none; direction:rtl;
-  }
-  .stage-row::-webkit-scrollbar{display:none;}
-  .stage-btn{
-    flex:0 0 auto; width:36px; height:28px; border-radius:10px;
-    border:1px solid rgba(255,255,255,.15);
-    background:rgba(0,0,0,.35); color:#e7d5b8;
-    font-family:inherit; font-weight:800; font-size:11px; cursor:pointer;
-    box-shadow:inset 0 1px 2px rgba(0,0,0,.4);
-  }
-  .stage-btn.done{
-    border-color:#22c55e; color:#bbf7d0;
-    background:rgba(22,101,52,.45);
-  }
-  .stage-btn.current{
-    background:linear-gradient(180deg,#fde68a,#f59e0b);
-    color:#1e293b; border:0; font-weight:900;
-    box-shadow:0 3px 0 #92400e, 0 4px 10px rgba(245,158,11,.45);
-  }
-  .stage-btn.locked{background:rgba(0,0,0,.22); color:rgba(255,255,255,.25); cursor:not-allowed;}
-  .stage-btn.daily-btn{
-    width:auto; padding:0 11px;
-    background:linear-gradient(180deg,#a78bfa,#7c3aed);
-    color:#fff; border:0;
-    box-shadow:0 3px 0 #4c1d95, 0 4px 10px rgba(124,58,237,.4);
-  }
-  .stage-btn.daily-btn.current{
-    background:linear-gradient(180deg,#fde68a,#f59e0b);
-    color:#1e293b;
-  }
-  .stage-btn.daily-btn.done::after{content:" ✓"; font-weight:900;}
-
-  .status-bar{
-    display:flex; justify-content:space-between; align-items:center;
-    margin:6px 0; padding:6px 10px;
-    background:var(--panel-bg);
-    border-radius:14px;
-    border:1.5px solid var(--panel-border);
-    box-shadow:0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
-    font-size:12px; font-weight:800;
-  }
-  .hearts{letter-spacing:2px; font-size:15px;}
-  .timer-wrap{flex:1; margin:0 10px;}
-  .timer-bar{
-    height:10px; background:rgba(0,0,0,.45); border-radius:6px; overflow:hidden;
-    box-shadow:inset 0 2px 3px rgba(0,0,0,.6);
-  }
-  .timer-fill{
-    height:100%; width:100%;
-    background:linear-gradient(90deg,#22c55e,#84cc16);
-    transition:width .3s linear, background .3s;
-    box-shadow:0 0 8px rgba(132,204,22,.6);
-  }
-  .timer-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
-  .timer-fill.danger{background:linear-gradient(90deg,#ef4444,#dc2626);}
-  #timerText{min-width:52px; text-align:left; color:#fde68a;}
-
-  .board-wrap{
-    position:relative;
-    background:
-      radial-gradient(circle at 50% 35%, var(--mat-bg), var(--mat-bg2) 90%);
-    border-radius: 26px;
-    padding: 18px 10px;
-    border: 4px dashed var(--mat-stitch);
-    box-shadow:
-      0 12px 0 rgba(0,0,0,.45),
-      0 18px 32px rgba(0,0,0,.65),
-      inset 0 0 28px rgba(0,0,0,.55),
-      inset 0 2px 4px rgba(255,255,255,.15);
-    display:flex; justify-content:center; align-items:center;
-    min-height:240px;
-    touch-action:none;
-    overflow:hidden;
-  }
-  .board-wrap::before{
-    content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
-    opacity:.18;
-    background-image:
-      radial-gradient(rgba(255,255,255,.65) 1px, transparent 1px),
-      radial-gradient(rgba(0,0,0,.6) 1px, transparent 1px);
-    background-size: 9px 9px, 13px 13px;
-    background-position: 0 0, 4px 5px;
-  }
-
-  .board{
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    align-items:center;
-    direction:rtl;
-    z-index:2;
-    position:relative;
-  }
-  .word-row{
-    display:flex; gap:7px; direction:rtl;
-    padding:5px 8px; border-radius:999px;
-    transition:background .25s, box-shadow .25s, transform .2s;
-    border:2px solid transparent;
-  }
-  .word-row.focused{
-    background:rgba(0,0,0,.18);
-    border-color:rgba(251,191,36,.65);
-    box-shadow:0 0 14px rgba(251,191,36,.35), inset 0 0 10px rgba(251,191,36,.15);
-  }
-  .word-row.found{
-    background:rgba(0,0,0,.22);
-    box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
-    border-color:rgba(34,197,94,.4);
-  }
-
-  .cell{
-    width:clamp(38px,10.2vw,52px);
-    height:clamp(38px,10.2vw,52px);
-    border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:clamp(18px,4.8vw,23px); font-weight:900;
-    color:#fff;
-    background:radial-gradient(circle at 35% 28%, var(--tile-c1), var(--tile-c2) 62%, var(--tile-c3));
-    cursor:pointer; position:relative;
-    transition:transform .14s cubic-bezier(.34,1.56,.64,1), box-shadow .15s, background .2s;
-    box-shadow:
-      0 5px 0 var(--tile-shadow),
-      0 7px 12px rgba(0,0,0,.5),
-      inset 0 2px 2px rgba(255,255,255,.35),
-      inset 0 -3px 4px rgba(0,0,0,.35);
-    border: 1.5px dashed rgba(255,255,255,.28);
-    text-shadow:0 2px 2px rgba(0,0,0,.45);
-  }
-  .cell.selected{
-    background:radial-gradient(circle at 35% 28%, #fef08a, #fbbf24 60%, #d97706);
-    color:#292524;
-    text-shadow:none;
-    transform:translateY(-5px) scale(1.1);
-    box-shadow:
-      0 9px 0 #92400e,
-      0 12px 22px rgba(251,191,36,.65),
-      inset 0 2px 3px rgba(255,255,255,.7);
-    border-color:rgba(255,255,255,.75);
-    z-index:4;
-  }
-  .cell.found{
-    background:radial-gradient(circle at 35% 28%, #86efac, #22c55e 60%, #15803d);
-    border:2px solid #dcfce7;
-    color:#fff;
-    box-shadow:
-      0 4px 0 #14532d,
-      0 6px 12px rgba(34,197,94,.45),
-      inset 0 2px 2px rgba(255,255,255,.45);
-  }
-  .cell.hint-glow{animation:hintGlow 1s ease-in-out infinite;}
-  @keyframes hintGlow{
-    0%, 100%{box-shadow:0 0 0 4px #fde68a, 0 0 20px rgba(251,191,36,.95); transform:scale(1.06);}
-    50%{box-shadow:0 0 0 5px #f97316, 0 0 28px rgba(249,115,22,1); transform:scale(1.12);}
-  }
-  .cell.shake{animation:cellShake .42s;}
-  @keyframes cellShake{
-    0%,100%{transform:translateX(0);}
-    25%{transform:translateX(-6px);}
-    75%{transform:translateX(6px);}
-  }
-  .line-layer{position:absolute; inset:0; pointer-events:none; z-index:1;}
-
-  .word-display{
-    text-align:center; font-size:26px; font-weight:900;
-    min-height:36px; margin:10px 0 2px; color:var(--gold);
-    letter-spacing:4px;
-    text-shadow:0 2px 0 #78350f, 0 0 14px rgba(251,191,36,.55);
-    transition:color .2s;
-  }
-  .word-display.empty{
-    color:var(--muted); font-size:13px; letter-spacing:0; font-weight:600; text-shadow:none;
-  }
-  .msg{
-    text-align:center; font-size:12.5px; color:#fde68a;
-    min-height:20px; margin:2px 0 6px; font-weight:800;
-    text-shadow:0 1px 3px rgba(0,0,0,.85);
-  }
-  .msg.good{color:#86efac;}
-  .msg.bad{color:#fca5a5;}
-
-  .controls{display:flex; gap:7px; margin-top:6px;}
-  .controls + .controls{margin-top:7px;}
-  button{
-    flex:1; padding:11px 8px; border:0; border-radius:14px; font-family:inherit;
-    font-size:12.5px; font-weight:800; cursor:pointer;
-    background:linear-gradient(180deg,#5c3a21,#382110); color:#fde68a;
-    border:1px solid rgba(255,255,255,.12);
-    box-shadow:0 4px 0 #1f1107, 0 6px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
-    transition:transform .1s, box-shadow .1s;
-  }
-  button:active{transform:translateY(3px); box-shadow:0 1px 0 #1f1107, 0 2px 6px rgba(0,0,0,.4);}
-  .hint-btn{
-    background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff;
-    box-shadow:0 4px 0 #075985, 0 6px 14px rgba(2,132,199,.45);
-  }
-  .hint-btn:disabled{opacity:.4; pointer-events:none;}
-  .shop-btn{
-    background:linear-gradient(180deg,#c084fc,#7e22ce); color:#fff;
-    box-shadow:0 4px 0 #4c1d95, 0 6px 14px rgba(126,34,206,.45);
-  }
-  .share-btn{
-    background:linear-gradient(180deg,#34d399,#059669); color:#fff;
-    box-shadow:0 4px 0 #064e3b, 0 6px 14px rgba(5,150,105,.45);
-  }
-  .banner{
-    margin-top:10px; min-height:46px; background:rgba(0,0,0,.25);
-    border:1.5px dashed rgba(251,191,36,.25); border-radius:12px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:11px; color:var(--muted); font-weight:600;
-  }
-
-  .overlay{
-    position:fixed; inset:0; background:rgba(10,5,2,.72);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    display:none; align-items:center; justify-content:center; z-index:30;
-    opacity:0; transition:opacity .25s; padding:12px;
-  }
-  .overlay.show{display:flex; opacity:1;}
-  .modal{
-    background:linear-gradient(170deg,#faf5e9,#eadbc1);
-    color:var(--modal-text);
-    padding:22px 18px; border-radius:22px; text-align:center;
-    width:min(350px,92vw);
-    border:3px dashed #a16207;
-    box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 0 18px rgba(161,98,7,.15);
-    animation:modalIn .35s cubic-bezier(.34,1.56,.64,1);
-    max-height:88vh; overflow-y:auto;
-  }
-  @keyframes modalIn{from{transform:scale(.75); opacity:0;} to{transform:scale(1); opacity:1;}}
-  .modal h2{margin:0 0 8px; font-size:22px; color:#92400e;}
-  .modal p{color:#57534e; font-size:13px; margin:6px 0 14px; line-height:1.8;}
-  .stars{font-size:38px; margin:4px 0; letter-spacing:5px;}
-  .stars span{
-    display:inline-block; color:#f59e0b;
-    text-shadow:0 2px 6px rgba(245,158,11,.5);
-    animation:starIn .45s cubic-bezier(.34,1.56,.64,1) backwards;
-  }
-  .stars span:nth-child(1){animation-delay:.1s;}
-  .stars span:nth-child(2){animation-delay:.25s;}
-  .stars span:nth-child(3){animation-delay:.4s;}
-  @keyframes starIn{from{transform:scale(0) rotate(-180deg); opacity:0;} to{transform:scale(1) rotate(0); opacity:1;}}
-  .stars .dim{filter:grayscale(1); opacity:.25; text-shadow:none;}
-  .modal-btns{display:flex; flex-direction:column; gap:7px; margin-top:10px;}
-  #nextBtn{
-    background:linear-gradient(180deg,#fde68a,#f59e0b); color:#292524; padding:12px;
-    font-size:15px; border:0; box-shadow:0 4px 0 #92400e, 0 6px 14px rgba(245,158,11,.4);
-  }
-  #playAgain{
-    background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff; padding:10px; font-size:13px; border:0;
-    box-shadow:0 4px 0 #075985;
-  }
-  #shareWinBtn{
-    background:linear-gradient(180deg,#34d399,#059669); color:#fff; padding:10px; font-size:13px; border:0;
-    box-shadow:0 4px 0 #064e3b;
-  }
-  .coin-gain{
-    font-size:14px; font-weight:800; color:#92400e; margin:6px 0; padding:6px 12px;
-    background:rgba(245,158,11,.22); border-radius:10px; display:inline-block;
-  }
-  .shop-coins{
-    text-align:center; font-size:13px; font-weight:800; color:#92400e;
-    margin:8px 0; padding:7px; background:rgba(245,158,11,.18); border-radius:10px;
-  }
-  .shop-item{
-    display:flex; justify-content:space-between; align-items:center;
-    width:100%; padding:12px 14px; margin:6px 0;
-    background:#fffdf7; border:1.5px solid rgba(161,98,7,.25);
-    border-radius:12px; cursor:pointer; font-family:inherit;
-    font-size:13px; font-weight:800; color:#292524;
-    box-shadow:0 2px 6px rgba(0,0,0,.08); flex:none; text-align:right;
-  }
-  .shop-item:active{transform:scale(.98);}
-  .shop-item .price{color:#b45309; font-weight:900;}
-  .shop-item.disabled{opacity:.45; pointer-events:none;}
-  .close-btn{
-    background:linear-gradient(180deg,#78716c,#57534e);
-    color:#fff; padding:11px; font-size:13px; border:0;
-    box-shadow:0 3px 0 #292524; width:100%; margin-top:8px;
-  }
-  .buy-coins-btn{
-    background:linear-gradient(180deg,#fbbf24,#d97706);
-    color:#292524; padding:12px; font-size:13px; border:0;
-    box-shadow:0 4px 0 #78350f; width:100%; margin-top:8px; flex:none;
-  }
-
-  .points-float{
-    position:fixed; color:#86efac; font-weight:900; font-size:20px;
-    pointer-events:none; z-index:100;
-    text-shadow:0 2px 0 #14532d, 0 0 12px rgba(34,197,94,.8);
-    animation:pointsUp 1s ease-out forwards;
-  }
-  .coin-float{
-    position:fixed; color:#fde68a; font-weight:900; font-size:20px;
-    pointer-events:none; z-index:100;
-    text-shadow:0 2px 0 #78350f, 0 0 12px rgba(251,191,36,.8);
-    animation:pointsUp 1.2s ease-out forwards;
-  }
-  @keyframes pointsUp{
-    0%{transform:translateY(0) scale(.5); opacity:0;}
-    20%{transform:translateY(-10px) scale(1.2); opacity:1;}
-    100%{transform:translateY(-65px) scale(1); opacity:0;}
-  }
-
-  .map-region{
-    background:#fffdf7; border:1.5px solid rgba(161,98,7,.25);
-    border-radius:14px; padding:9px 10px; margin:7px 0; text-align:right;
-  }
-  .map-region h3{margin:0 0 2px; font-size:13px; color:#92400e;}
-  .map-region p{margin:0 0 7px; font-size:10px; color:#78716c;}
-  .map-stages{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;}
-  .map-stage{
-    border:1.5px solid rgba(161,98,7,.25); background:#f5efe0;
-    border-radius:12px; padding:6px 2px; font-family:inherit;
-    font-size:12px; font-weight:800; color:#78350f; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
-  }
-  .map-stage.current{background:linear-gradient(180deg,#fde68a,#f59e0b); color:#292524; border:0;}
-  .map-stage.locked{opacity:.4; pointer-events:none;}
-  .map-stage .mstars{font-size:8px; color:#d97706; letter-spacing:1px; line-height:1;}
-
-  .appearance-section{
-    text-align:right; margin:10px 0; padding-top:8px;
-    border-top:1px dashed rgba(161,98,7,.3);
-  }
-  .appearance-section h4{margin:0 0 7px; font-size:13px; color:#78350f;}
-  .choice-row{display:grid; grid-template-columns:repeat(2,1fr); gap:6px;}
-  .choice-row.three{grid-template-columns:repeat(3,1fr);}
-  .choice-btn{
-    padding:9px 6px; border-radius:10px; font-family:inherit;
-    font-size:12px; font-weight:800; cursor:pointer;
-    border:1.5px solid rgba(161,98,7,.3); background:#fffdf7; color:#292524;
-    box-shadow:0 2px 0 rgba(0,0,0,.1);
-  }
-  .choice-btn.active{
-    background:linear-gradient(180deg,#fde68a,#f59e0b);
-    color:#292524; border-color:#b45309;
-    box-shadow:0 2px 0 #92400e;
-  }
-  .swatch{
-    display:inline-block; width:12px; height:12px; border-radius:50%;
-    margin-left:4px; vertical-align:middle; border:1px solid rgba(0,0,0,.25);
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body class="skin-teal">
 
@@ -524,4 +47,110 @@
   <div class="msg" id="msg">روی یک ردیف انگشت بگذار تا حرف اولش را بگوید</div>
 
   <div class="controls">
-    <button class="hint-btn" id="hintBtn"
+    <button class="hint-btn" id="hintBtn">💡 راهنما (۳)</button>
+    <button id="clearBtn">✖ پاک</button>
+    <button class="shop-btn" id="shopBtn">🛒 فروشگاه</button>
+  </div>
+  <div class="controls">
+    <button class="share-btn" id="shareBtn">📤 اشتراک</button>
+    <button id="resetBtn">🔄 شروع دوباره</button>
+  </div>
+
+  <div class="banner" id="banner">جای تبلیغ</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="stars" id="stars"></div>
+    <h2 id="modalTitle">آفرین!</h2>
+    <p id="modalText"></p>
+    <div class="coin-gain" id="coinGain" style="display:none;"></div>
+    <div class="modal-btns">
+      <button id="nextBtn">مرحله بعد →</button>
+      <button id="shareWinBtn">📤 اشتراک امتیاز</button>
+      <button id="playAgain">دوباره</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="shopOverlay">
+  <div class="modal">
+    <h2>🛒 فروشگاه</h2>
+    <div class="shop-coins">سکه‌های تو: <b id="shopCoins">۰</b> 🪙</div>
+    <div id="shopItems">
+      <button class="shop-item" data-item="shuffle"><span>🎲 شافل حروف</span><span class="price">۲۰ 🪙</span></button>
+      <button class="shop-item" data-item="hint"><span>💡 راهنما اضافه</span><span class="price">۳۰ 🪙</span></button>
+      <button class="shop-item" data-item="time"><span>⏱️ +۳۰ ثانیه</span><span class="price">۴۰ 🪙</span></button>
+      <button class="shop-item" data-item="life"><span>❤️ جان اضافه</span><span class="price">۵۰ 🪙</span></button>
+    </div>
+    <button class="buy-coins-btn" id="buyCoinsBtn">💳 خرید سکه</button>
+    <button class="close-btn" id="shopClose">بستن</button>
+  </div>
+</div>
+
+<div class="overlay" id="buyCoinsOverlay">
+  <div class="modal">
+    <h2>💳 خرید سکه</h2>
+    <p>به‌زودی می‌توانی با <b>حساب‌پی</b>، <b>ام‌پیسا</b> و کارت بانکی سکه بخری.</p>
+    <p>فعلاً با بردن مرحله‌ها و چالش روزانه سکه جمع کن! 🪙</p>
+    <button class="close-btn" id="buyCoinsClose">باشه</button>
+  </div>
+</div>
+
+<div class="overlay" id="dailyOverlay">
+  <div class="modal">
+    <h2>📅 چالش روزانه</h2>
+    <p>هر روز یک مرحله مخصوص برای همه بازیکنان!</p>
+    <p>اگر امروز تمامش کنی: <b>+۵۰ سکه</b> جایزه 🪙</p>
+    <div class="modal-btns">
+      <button id="dailyStart" style="background:linear-gradient(180deg,#fde68a,#f59e0b);color:#292524;font-size:14px;padding:12px;border:0;box-shadow:0 4px 0 #92400e;">شروع چالش</button>
+      <button class="close-btn" id="dailyCancel">بعداً</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mapOverlay">
+  <div class="modal" style="text-align:right;width:min(420px,94vw);">
+    <h2 style="text-align:center;">🗺️ نقشه مراحل</h2>
+    <div id="mapBody"></div>
+    <button class="close-btn" id="mapClose">بستن</button>
+  </div>
+</div>
+
+<div class="overlay" id="appearanceOverlay">
+  <div class="modal">
+    <h2>🎨 ظاهر بازی</h2>
+    <div class="appearance-section">
+      <h4>🌗 تم</h4>
+      <div class="choice-row">
+        <button class="choice-btn" id="themeLight">☀️ روز</button>
+        <button class="choice-btn" id="themeDark">🌙 شبانه</button>
+      </div>
+    </div>
+    <div class="appearance-section">
+      <h4>🍂 افکت فصلی</h4>
+      <div class="choice-row three">
+        <button class="choice-btn" data-season="auto">خودکار</button>
+        <button class="choice-btn" data-season="spring">🌸 بهار</button>
+        <button class="choice-btn" data-season="autumn">🍂 پاییز</button>
+        <button class="choice-btn" data-season="winter">❄️ زمستان</button>
+        <button class="choice-btn" data-season="fireflies">✨ شب‌تاب</button>
+        <button class="choice-btn" data-season="none">✖ بدون</button>
+      </div>
+    </div>
+    <div class="appearance-section">
+      <h4>🧶 پوسته نمد/کاشی</h4>
+      <div class="choice-row">
+        <button class="choice-btn" data-skin="teal"><span class="swatch" style="background:#0f766e"></span>فیروزه‌ای نمدی</button>
+        <button class="choice-btn" data-skin="leather"><span class="swatch" style="background:#92400e"></span>چرم قهوه‌ای</button>
+        <button class="choice-btn" data-skin="ruby" id="skinRubyBtn"><span class="swatch" style="background:#be123c"></span>یاقوت انار (۸۰🪙)</button>
+        <button class="choice-btn" data-skin="gold" id="skinGoldBtn"><span class="swatch" style="background:#ca8a04"></span>طلایی نوروز (۱۵۰🪙)</button>
+      </div>
+    </div>
+    <button class="close-btn" id="appearanceClose">بستن</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
