@@ -33,12 +33,21 @@
   #bgOverlay{
     position:fixed; inset:0; z-index:1; pointer-events:none;
     background:linear-gradient(160deg,
-      rgba(254,252,232,.78) 0%,
-      rgba(254,249,195,.72) 18%,
-      rgba(217,249,157,.65) 45%,
-      rgba(134,239,172,.62) 75%,
-      rgba(74,222,128,.68) 100%);
+      rgba(254,252,232,.74) 0%,
+      rgba(254,249,195,.66) 18%,
+      rgba(217,249,157,.58) 45%,
+      rgba(134,239,172,.55) 75%,
+      rgba(74,222,128,.62) 100%);
   }
+  @keyframes bgDrift{from{transform:translateX(-90px);}to{transform:translateX(470px);}}
+  @keyframes bgDriftSlow{from{transform:translateX(-150px);}to{transform:translateX(470px);}}
+  @keyframes bgFly{0%{transform:translate(0,0);}50%{transform:translate(170px,-30px);}100%{transform:translate(350px,-10px);}}
+  @keyframes bgGlow{0%,100%{opacity:.78;}50%{opacity:1;}}
+  .bg-cloud{animation:bgDrift 55s linear infinite;}
+  .bg-cloud.slow{animation-name:bgDriftSlow; animation-duration:88s;}
+  .bg-bird{animation:bgFly 22s linear infinite;}
+  .bg-sun{animation:bgGlow 5s ease-in-out infinite;}
+
   #app{width:min(440px,96vw); padding:6px; position:relative; z-index:2;}
   header{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
   .title{
@@ -47,17 +56,17 @@
     -webkit-background-clip:text; background-clip:text; color:transparent;
     cursor:pointer; user-select:none;
   }
-  .top-right{display:flex; align-items:center; gap:6px;}
+  .top-right{display:flex; align-items:center; gap:5px;}
   .hud{display:flex; gap:8px; font-size:12px; color:var(--muted); font-weight:700; align-items:center;}
   .hud b{color:var(--green); font-size:13px;}
   .coin-hud{
-    background:rgba(255,255,255,.75); padding:3px 9px; border-radius:14px;
+    background:rgba(255,255,255,.8); padding:3px 8px; border-radius:14px;
     border:1px solid rgba(245,158,11,.4); font-size:12px; font-weight:800;
     color:#b45309; display:flex; align-items:center; gap:3px;
   }
   .icon-btn{
     width:30px; height:30px; border-radius:50%; border:1px solid rgba(21,128,61,.2);
-    background:rgba(255,255,255,.7); cursor:pointer; font-size:14px;
+    background:rgba(255,255,255,.75); cursor:pointer; font-size:14px;
     display:flex; align-items:center; justify-content:center; padding:0;
   }
   .stage-row{
@@ -68,9 +77,10 @@
   .stage-btn{
     flex:0 0 auto; width:36px; height:26px; border-radius:8px;
     border:1px solid rgba(21,128,61,.2);
-    background:rgba(255,255,255,.6); color:var(--green);
+    background:rgba(255,255,255,.65); color:var(--green);
     font-family:inherit; font-weight:800; font-size:11px; cursor:pointer;
   }
+  .stage-btn.done{border-color:#16a34a; box-shadow:inset 0 0 0 1px rgba(22,163,74,.35);}
   .stage-btn.current{
     background:linear-gradient(135deg,#fbbf24,#f59e0b);
     color:#1e293b; border:0;
@@ -88,7 +98,7 @@
   .status-bar{
     display:flex; justify-content:space-between; align-items:center;
     margin:4px 0; padding:4px 8px;
-    background:rgba(255,255,255,.55); border-radius:10px;
+    background:rgba(255,255,255,.6); border-radius:10px;
     border:1px solid rgba(255,255,255,.8);
     font-size:12px; font-weight:800;
   }
@@ -98,15 +108,40 @@
   .timer-fill{height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#84cc16); transition:width .3s linear, background .3s;}
   .timer-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
   .timer-fill.danger{background:linear-gradient(90deg,#ef4444,#dc2626);}
+
   .board-wrap{
-    position:relative; background:rgba(255,255,255,.55); border-radius:16px;
-    padding:14px 8px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.8); box-shadow:0 6px 20px rgba(21,128,61,.2);
+    position:relative;
+    background:rgba(255,255,255,.68);
+    border-radius:16px;
+    padding:34px 8px 14px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 6px 20px rgba(21,128,61,.22);
     display:flex; justify-content:center; align-items:center;
-    min-height:220px; touch-action:none; overflow:hidden;
+    min-height:240px;
+    touch-action:none;
+    overflow:hidden;
   }
-  .board{display:flex; flex-direction:column; gap:12px; align-items:center; direction:rtl; z-index:2;}
-  .word-row{display:flex; gap:6px; direction:rtl; padding:4px 8px; border-radius:12px; transition:background .3s;}
+  .place-badge{
+    position:absolute; top:7px; left:50%; transform:translateX(-50%);
+    z-index:4; background:rgba(255,255,255,.85); color:#78350f;
+    font-size:10px; font-weight:800; padding:2px 10px; border-radius:10px;
+    border:1px solid rgba(245,158,11,.45); white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.08);
+  }
+  .board{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    align-items:center;
+    direction:rtl;
+    z-index:2;
+  }
+  .word-row{
+    display:flex; gap:6px; direction:rtl;
+    padding:4px 8px; border-radius:12px;
+    transition:background .3s;
+  }
   .word-row.found{background:rgba(34,197,94,.18);}
   .cell{
     width:clamp(34px,8.8vw,46px); height:clamp(34px,8.8vw,46px);
@@ -120,7 +155,8 @@
   .cell.selected{
     background:linear-gradient(145deg,#fbbf24,#f59e0b); color:#1e293b;
     transform:translateY(-3px) scale(1.06);
-    box-shadow:0 5px 14px rgba(251,191,36,.7), 0 2px 0 rgba(180,120,10,.5); z-index:3;
+    box-shadow:0 5px 14px rgba(251,191,36,.7), 0 2px 0 rgba(180,120,10,.5);
+    z-index:3;
   }
   .cell.found{
     background:linear-gradient(145deg,#22c55e,#16a34a); border:2px solid #15803d; color:#fff;
@@ -171,7 +207,7 @@
   }
   .share-btn{background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:0;}
   .banner{
-    margin-top:8px; min-height:56px; background:rgba(255,255,255,.4);
+    margin-top:8px; min-height:52px; background:rgba(255,255,255,.4);
     border:1px dashed rgba(21,128,61,.25); border-radius:10px;
     display:flex; align-items:center; justify-content:center;
     font-size:11px; color:var(--muted); font-weight:600;
@@ -186,7 +222,7 @@
   .modal{
     background:linear-gradient(160deg,#ffffff,#f0fdf4);
     padding:22px 18px; border-radius:20px; text-align:center;
-    width:min(340px,92vw);
+    width:min(350px,92vw);
     border:1px solid rgba(21,128,61,.25);
     box-shadow:0 20px 60px rgba(21,128,61,.35);
     animation:modalIn .4s cubic-bezier(.34,1.56,.64,1);
@@ -267,6 +303,25 @@
     text-shadow:0 0 8px rgba(255,255,255,.9), 0 0 12px rgba(245,158,11,.7);
     animation:pointsUp 1.2s ease-out forwards;
   }
+
+  /* نقشه مراحل */
+  .map-region{
+    background:#fff; border:1px solid rgba(21,128,61,.18);
+    border-radius:14px; padding:8px 9px; margin:6px 0; text-align:right;
+  }
+  .map-region h3{margin:0 0 2px; font-size:13px; color:#15803d;}
+  .map-region p{margin:0 0 6px; font-size:10px; color:#4d7c0f;}
+  .map-stages{display:grid; grid-template-columns:repeat(5,1fr); gap:5px;}
+  .map-stage{
+    border:1px solid rgba(21,128,61,.2); background:#f8fafc;
+    border-radius:9px; padding:5px 2px; font-family:inherit;
+    font-size:12px; font-weight:800; color:#15803d; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .map-stage.current{background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1e293b; border:0;}
+  .map-stage.locked{opacity:.4; pointer-events:none;}
+  .map-stage .mstars{font-size:8px; color:#f59e0b; letter-spacing:1px; line-height:1;}
+  .map-stage.locked .mstars{color:#94a3b8;}
 </style>
 </head>
 <body>
@@ -279,6 +334,7 @@
     <div class="top-right">
       <div class="coin-hud">🪙 <span id="coinDisplay">۰</span></div>
       <div class="hud"><span>مرحله <b id="stageNum">۱</b></span></div>
+      <button class="icon-btn" id="mapBtn" title="نقشه مراحل">🗺️</button>
       <button class="icon-btn" id="musicBtn" title="موسیقی">🔊</button>
     </div>
   </header>
@@ -292,6 +348,7 @@
   </div>
 
   <div class="board-wrap" id="boardWrap">
+    <div class="place-badge" id="placeBadge">بامیان • بت‌های بامیان</div>
     <svg class="line-layer" id="lineLayer"></svg>
     <div class="board" id="board"></div>
   </div>
@@ -362,8 +419,30 @@
   </div>
 </div>
 
+<div class="overlay" id="mapOverlay">
+  <div class="modal" style="text-align:right;width:min(420px,94vw);">
+    <h2 style="text-align:center;">🗺️ نقشه مراحل</h2>
+    <div id="mapBody"></div>
+    <button class="close-btn" id="mapClose">بستن</button>
+  </div>
+</div>
+
 <script>
-const DICT = [
+const PD = "۰۱۲۳۴۵۶۷۸۹";
+const fa = n => String(n).replace(/\d/g, d => PD[+d]);
+
+function normalize(s){
+  return s
+    .replace(/ي/g,"ی")
+    .replace(/ك/g,"ک")
+    .replace(/[\u064B-\u065F\u0670]/g,"")
+    .replace(/\u200c/g,"")
+    .replace(/\s+/g,"")
+    .trim();
+}
+
+/* ================== ۲۰۰ کلمه تأییدشده دری (با حذف تکراری‌ها) ================== */
+const RAW_DICT = [
   "خانه","دسترخوان","کرسی","قالین","چادر","آشپزخانه","اتاق","بام","حویلی","صحن","دروازه","چوکی","تخت","بستر","لحاف","بالشت","پرده","آینه","چراغ","فانوس",
   "بابه","کاکا","کاکه","برادر","خواهر","ماما","عمه","نیکه","عروس","مهمان",
   "رفیق","همسایه","کاروان",
@@ -379,108 +458,400 @@ const DICT = [
   "پشتو","ازبک","هزاره","سادات","میله","یلدا",
   "زکام","تیار","پیسه","جوره"
 ];
-const PD = "۰۱۲۳۴۵۶۷۸۹";
-const fa = n => String(n).replace(/\d/g, d => PD[+d]);
-function normalize(s){
-  return s.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\u200c/g,"").replace(/\s+/g,"").trim();
+const DICT = [];
+const _seenNorm = new Set();
+for(const w of RAW_DICT){
+  const nw = normalize(w);
+  if(_seenNorm.has(nw)) continue;
+  _seenNorm.add(nw);
+  DICT.push(w);
 }
 const DICT_NORM = new Set(DICT.map(normalize));
 
+/* ================== پس‌زمینه‌های SVG بازطراحی‌شده ================== */
 const BACKGROUNDS = {
   bamiyan: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="bmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="45%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
-      <linearGradient id="bmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a16207"/><stop offset="100%" stop-color="#422006"/></linearGradient>
+      <linearGradient id="bmSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fde68a"/><stop offset="45%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fb923c"/>
+      </linearGradient>
+      <linearGradient id="bmCliff" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d97706"/><stop offset="55%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/>
+      </linearGradient>
+      <radialGradient id="bmSunG" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fffbeb"/><stop offset="55%" stop-color="#fde68a" stop-opacity=".75"/><stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+      </radialGradient>
     </defs>
-    <rect width="400" height="800" fill="url(#bmS)"/>
-    <circle cx="320" cy="130" r="50" fill="#fffbeb" opacity="0.7"/>
-    <circle cx="320" cy="130" r="26" fill="#fff7ed"/>
-    <path d="M0,420 L50,300 L100,360 L160,270 L220,340 L280,290 L340,330 L400,290 L400,800 L0,800 Z" fill="#92400e" opacity="0.45"/>
-    <path d="M0,390 L70,340 L90,430 L90,800 L0,800 Z" fill="url(#bmC)"/>
-    <path d="M15,470 Q15,420 40,420 Q65,420 65,470 L65,720 L15,720 Z" fill="#1c1917"/>
-    <ellipse cx="40" cy="445" rx="9" ry="9" fill="#b45309"/>
-    <path d="M27,460 Q27,455 35,455 L45,455 Q53,455 53,460 L53,510 Q53,525 40,535 Q27,525 27,510 Z" fill="#b45309"/>
-    <path d="M15,580 Q15,550 32,550 Q50,550 50,580 L50,680 L15,680 Z" fill="#1c1917"/>
-    <ellipse cx="32" cy="565" rx="6" ry="6" fill="#b45309"/>
-    <path d="M24,575 L40,575 L40,610 Q40,620 32,625 Q24,620 24,610 Z" fill="#b45309"/>
-    <path d="M0,750 L200,720 L400,740 L400,800 L0,800 Z" fill="#451a03" opacity="0.55"/>
+    <rect width="400" height="800" fill="url(#bmSky)"/>
+    <circle class="bg-sun" cx="310" cy="140" r="95" fill="url(#bmSunG)"/>
+    <circle cx="310" cy="140" r="34" fill="#fff7ed"/>
+    <g class="bg-cloud" opacity=".78">
+      <ellipse cx="70" cy="120" rx="46" ry="13" fill="#fff"/>
+      <ellipse cx="105" cy="112" rx="30" ry="11" fill="#fff"/>
+      <ellipse cx="38" cy="114" rx="22" ry="9" fill="#fff"/>
+    </g>
+    <g class="bg-cloud slow" opacity=".55">
+      <ellipse cx="290" cy="230" rx="50" ry="12" fill="#fff"/>
+      <ellipse cx="250" cy="222" rx="28" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-bird" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round">
+      <path d="M30 180 q8 -8 16 0 q8 -8 16 0"/>
+      <path d="M60 160 q6 -6 12 0 q6 -6 12 0"/>
+    </g>
+    <path d="M0 430 L45 335 L85 380 L130 300 L175 355 L225 295 L270 350 L315 310 L360 350 L400 315 L400 800 L0 800 Z" fill="#92400e" opacity=".35"/>
+    <path d="M0 450 L60 370 L110 420 L160 350 L220 410 L280 360 L340 400 L400 370 L400 800 L0 800 Z" fill="#78350f" opacity=".45"/>
+    <path d="M0 430 L60 390 L120 405 L175 375 L235 395 L300 365 L360 390 L400 380 L400 800 L0 800 Z" fill="url(#bmCliff)"/>
+    <path d="M0 470 Q60 450 120 465 T240 450 T400 470 L400 800 L0 800 Z" fill="#3b1d08" opacity=".55"/>
+    <path d="M72 760 L72 530 Q72 458 115 458 Q158 458 158 530 L158 760 Z" fill="#1c1917"/>
+    <path d="M82 760 L82 540 Q82 476 115 476 Q148 476 148 540 L148 760 Z" fill="#292524"/>
+    <circle cx="115" cy="520" r="17" fill="#f59e0b"/>
+    <ellipse cx="115" cy="530" rx="12" ry="14" fill="#fbbf24"/>
+    <path d="M92 760 Q92 620 115 570 Q138 620 138 760 Z" fill="#d97706"/>
+    <path d="M102 760 Q102 640 115 600 Q128 640 128 760 Z" fill="#f59e0b" opacity=".78"/>
+    <path d="M90 760 Q90 675 115 645 Q140 675 140 760 Z" fill="#b45309" opacity=".65"/>
+    <path d="M215 770 L215 510 Q215 420 270 420 Q325 420 325 510 L325 770 Z" fill="#1c1917"/>
+    <path d="M227 770 L227 525 Q227 440 270 440 Q313 440 313 525 L313 770 Z" fill="#292524"/>
+    <circle cx="270" cy="500" r="21" fill="#f59e0b"/>
+    <ellipse cx="270" cy="512" rx="15" ry="17" fill="#fbbf24"/>
+    <path d="M235 770 Q235 610 270 550 Q305 610 305 770 Z" fill="#d97706"/>
+    <path d="M248 770 Q248 635 270 585 Q292 635 292 770 Z" fill="#f59e0b" opacity=".8"/>
+    <path d="M236 770 Q236 660 270 625 Q304 660 304 770 Z" fill="#b45309" opacity=".65"/>
+    <path d="M255 575 Q270 595 285 575" fill="none" stroke="#fde68a" stroke-width="3" opacity=".7"/>
+    <g fill="#1c1917" opacity=".8">
+      <circle cx="190" cy="560" r="8"/><circle cx="188" cy="610" r="6"/>
+      <circle cx="350" cy="520" r="7"/><circle cx="35" cy="520" r="6"/>
+    </g>
+    <path d="M0 745 Q100 720 200 735 T400 725 L400 800 L0 800 Z" fill="#451a03" opacity=".7"/>
   </svg>`,
+
   herat: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="hrS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
-    <rect width="400" height="800" fill="url(#hrS)"/>
-    <circle cx="80" cy="120" r="40" fill="#fffbeb" opacity="0.6"/>
-    <path d="M0,440 Q100,370 200,400 T400,380 L400,800 L0,800 Z" fill="#d6bfa3" opacity="0.55"/>
-    <rect x="0" y="580" width="400" height="220" fill="#b45309"/>
+    <defs>
+      <linearGradient id="hrSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#e0f2fe"/>
+      </linearGradient>
+      <linearGradient id="hrWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d6a56a"/><stop offset="100%" stop-color="#92400e"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#hrSky)"/>
+    <circle class="bg-sun" cx="80" cy="125" r="70" fill="#fffbeb" opacity=".55"/>
+    <circle cx="80" cy="125" r="30" fill="#fffbeb" opacity=".9"/>
+    <g class="bg-cloud" opacity=".8">
+      <ellipse cx="270" cy="120" rx="44" ry="12" fill="#fff"/>
+      <ellipse cx="305" cy="112" rx="28" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-cloud slow" opacity=".55">
+      <ellipse cx="120" cy="210" rx="40" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-bird" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round">
+      <path d="M230 170 q7 -7 14 0 q7 -7 14 0"/>
+    </g>
+    <path d="M0 440 Q100 360 200 395 T400 370 L400 800 L0 800 Z" fill="#cbb08a" opacity=".45"/>
+    <!-- مناره‌ها -->
     <g fill="#a16207">
-      <rect x="60" y="360" width="18" height="220"/>
-      <rect x="130" y="300" width="20" height="280"/>
-      <rect x="215" y="330" width="18" height="250"/>
-      <rect x="285" y="280" width="20" height="300"/>
-      <rect x="345" y="370" width="18" height="210"/>
+      <rect x="48" y="315" width="18" height="290"/>
+      <rect x="120" y="270" width="20" height="335"/>
+      <rect x="205" y="300" width="18" height="305"/>
+      <rect x="280" y="255" width="20" height="350"/>
+      <rect x="345" y="330" width="18" height="275"/>
     </g>
     <g fill="#0ea5e9">
-      <rect x="58" y="350" width="22" height="16"/>
-      <rect x="128" y="290" width="24" height="16"/>
-      <rect x="213" y="320" width="22" height="16"/>
-      <rect x="283" y="270" width="24" height="16"/>
-      <rect x="343" y="360" width="22" height="16"/>
+      <polygon points="45,315 69,315 57,275"/>
+      <polygon points="117,270 143,270 130,225"/>
+      <polygon points="202,300 226,300 214,260"/>
+      <polygon points="277,255 303,255 290,210"/>
+      <polygon points="342,330 366,330 354,290"/>
     </g>
+    <g fill="#fde68a" opacity=".8">
+      <rect x="48" y="360" width="18" height="6"/><rect x="48" y="410" width="18" height="6"/>
+      <rect x="120" y="320" width="20" height="6"/><rect x="120" y="370" width="20" height="6"/>
+      <rect x="205" y="350" width="18" height="6"/><rect x="205" y="400" width="18" height="6"/>
+      <rect x="280" y="305" width="20" height="6"/><rect x="280" y="355" width="20" height="6"/>
+      <rect x="345" y="380" width="18" height="6"/>
+    </g>
+    <!-- دیوار قلعه اختیارالدین -->
+    <rect x="0" y="585" width="400" height="215" fill="url(#hrWall)"/>
+    <g fill="#78350f">
+      <rect x="0" y="568" width="26" height="20"/><rect x="34" y="568" width="26" height="20"/>
+      <rect x="68" y="568" width="26" height="20"/><rect x="102" y="568" width="26" height="20"/>
+      <rect x="136" y="568" width="26" height="20"/><rect x="170" y="568" width="26" height="20"/>
+      <rect x="204" y="568" width="26" height="20"/><rect x="238" y="568" width="26" height="20"/>
+      <rect x="272" y="568" width="26" height="20"/><rect x="306" y="568" width="26" height="20"/>
+      <rect x="340" y="568" width="26" height="20"/><rect x="374" y="568" width="26" height="20"/>
+    </g>
+    <rect x="0" y="600" width="400" height="14" fill="#fde68a" opacity=".5"/>
+    <!-- برج‌های قلعه -->
+    <g fill="#a16207">
+      <rect x="15" y="540" width="42" height="260" rx="8"/>
+      <rect x="343" y="540" width="42" height="260" rx="8"/>
+      <rect x="185" y="560" width="30" height="240" rx="6"/>
+    </g>
+    <g fill="#78350f">
+      <rect x="15" y="528" width="42" height="18" rx="4"/>
+      <rect x="343" y="528" width="42" height="18" rx="4"/>
+      <rect x="185" y="548" width="30" height="16" rx="4"/>
+    </g>
+    <!-- دروازه بزرگ -->
+    <path d="M120 800 L120 690 Q120 630 200 630 Q280 630 280 690 L280 800 Z" fill="#451a03"/>
+    <path d="M136 800 L136 700 Q136 648 200 648 Q264 648 264 700 L264 800 Z" fill="#fef3c7"/>
+    <path d="M160 800 L160 715 Q160 678 200 678 Q240 678 240 715 L240 800 Z" fill="#0ea5e9" opacity=".8"/>
+    <path d="M0 770 Q100 745 200 765 T400 755 L400 800 L0 800 Z" fill="#451a03" opacity=".6"/>
   </svg>`,
+
   jam: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="jmS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="50%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fdba74"/></linearGradient></defs>
-    <rect width="400" height="800" fill="url(#jmS)"/>
-    <path d="M0,460 L60,320 L120,380 L180,290 L250,350 L320,300 L400,360 L400,800 L0,800 Z" fill="#92400e" opacity="0.45"/>
-    <path d="M0,520 L400,520 L400,800 L0,800 Z" fill="#fbbf24" opacity="0.4"/>
-    <path d="M0,600 L400,600 L400,800 L0,800 Z" fill="#0ea5e9" opacity="0.35"/>
-    <rect x="170" y="200" width="60" height="360" fill="#a16207"/>
-    <rect x="165" y="200" width="70" height="18" fill="#78350f"/>
-    <rect x="170" y="240" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="280" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="320" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="360" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="400" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="440" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="480" width="60" height="8" fill="#fde68a"/>
-    <rect x="170" y="520" width="60" height="8" fill="#fde68a"/>
-    <polygon points="165,200 185,160 215,160 235,200" fill="#78350f"/>
-    <rect x="195" y="140" width="10" height="20" fill="#fde68a"/>
-  </svg>`,
-  bandAmir: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="baS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
-    <rect width="400" height="800" fill="url(#baS)"/>
-    <path d="M0,340 L60,240 L120,300 L180,220 L250,290 L320,240 L400,300 L400,800 L0,800 Z" fill="#a16207" opacity="0.6"/>
-    <path d="M0,520 Q100,490 200,510 T400,500 L400,600 L0,600 Z" fill="#0891b2"/>
-    <path d="M0,520 Q100,490 200,510 T400,500 L400,520 L0,520 Z" fill="#22d3ee" opacity="0.5"/>
-    <path d="M0,600 Q100,585 200,600 T400,595 L400,630 L0,630 Z" fill="#fef3c7"/>
-    <path d="M0,630 Q100,615 200,630 T400,625 L400,800 L0,800 Z" fill="#0891b2"/>
-    <path d="M0,630 Q100,615 200,630 T400,625 L400,650 L0,650 Z" fill="#22d3ee" opacity="0.5"/>
-  </svg>`,
-  babur: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="bbS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="50%" stop-color="#cffafe"/><stop offset="100%" stop-color="#ecfeff"/></linearGradient></defs>
-    <rect width="400" height="800" fill="url(#bbS)"/>
-    <path d="M0,400 L80,300 L150,340 L230,270 L310,320 L400,290 L400,800 L0,800 Z" fill="#a16207" opacity="0.45"/>
-    <rect x="0" y="560" width="400" height="240" fill="#65a30d"/>
-    <rect x="0" y="560" width="400" height="20" fill="#15803d"/>
-    <g fill="#166534">
-      <polygon points="60,450 80,540 40,540"/>
-      <polygon points="130,430 150,540 110,540"/>
-      <polygon points="200,420 220,540 180,540"/>
-      <polygon points="270,430 290,540 250,540"/>
-      <polygon points="340,450 360,540 320,540"/>
+    <defs>
+      <linearGradient id="jmSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fbcfe8"/><stop offset="50%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fdba74"/>
+      </linearGradient>
+      <linearGradient id="jmTower" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#78350f"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#jmSky)"/>
+    <circle class="bg-sun" cx="300" cy="130" r="75" fill="#fff7ed" opacity=".7"/>
+    <circle cx="300" cy="130" r="28" fill="#fffbeb"/>
+    <g class="bg-cloud" opacity=".7">
+      <ellipse cx="90" cy="140" rx="48" ry="12" fill="#fff"/>
+      <ellipse cx="130" cy="132" rx="28" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-bird" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round">
+      <path d="M60 240 q8 -8 16 0 q8 -8 16 0"/>
+      <path d="M95 225 q6 -6 12 0 q6 -6 12 0"/>
+    </g>
+    <path d="M0 470 L50 330 L105 390 L160 290 L225 360 L290 310 L350 350 L400 310 L400 800 L0 800 Z" fill="#92400e" opacity=".38"/>
+    <path d="M0 520 L70 420 L135 470 L205 390 L275 460 L340 410 L400 450 L400 800 L0 800 Z" fill="#78350f" opacity=".48"/>
+    <!-- رودخانه -->
+    <path d="M0 620 Q100 600 200 615 T400 600 L400 800 L0 800 Z" fill="#0ea5e9" opacity=".55"/>
+    <path d="M0 640 Q100 620 200 635 T400 620 L400 660 L0 660 Z" fill="#bae6fd" opacity=".4"/>
+    <!-- منار جام -->
+    <rect x="168" y="245" width="64" height="390" fill="url(#jmTower)"/>
+    <rect x="160" y="235" width="80" height="20" rx="5" fill="#451a03"/>
+    <g fill="#fde68a">
+      <rect x="168" y="280" width="64" height="9"/>
+      <rect x="168" y="325" width="64" height="9"/>
+      <rect x="168" y="370" width="64" height="9"/>
+      <rect x="168" y="415" width="64" height="9"/>
+      <rect x="168" y="460" width="64" height="9"/>
+      <rect x="168" y="505" width="64" height="9"/>
+      <rect x="168" y="550" width="64" height="9"/>
+      <rect x="168" y="595" width="64" height="9"/>
+    </g>
+    <g fill="#78350f">
+      <rect x="168" y="300" width="64" height="5"/>
+      <rect x="168" y="345" width="64" height="5"/>
+      <rect x="168" y="390" width="64" height="5"/>
+      <rect x="168" y="435" width="64" height="5"/>
+      <rect x="168" y="480" width="64" height="5"/>
+      <rect x="168" y="525" width="64" height="5"/>
+      <rect x="168" y="570" width="64" height="5"/>
+    </g>
+    <!-- بالای منار -->
+    <polygon points="160,235 200,175 240,235" fill="#78350f"/>
+    <rect x="190" y="150" width="20" height="28" fill="#b45309"/>
+    <circle cx="200" cy="142" r="9" fill="#fbbf24"/>
+    <rect x="190" y="190" width="20" height="12" fill="#fde68a"/>
+    <!-- انعکاس -->
+    <rect x="168" y="640" width="64" height="150" fill="#78350f" opacity=".22"/>
+    <!-- نیزارها -->
+    <g stroke="#166534" stroke-width="3" stroke-linecap="round" opacity=".7">
+      <path d="M30 740 q4 -30 0 -55"/><path d="M42 745 q-3 -25 2 -48"/>
+      <path d="M340 730 q4 -28 0 -50"/><path d="M354 738 q-3 -22 2 -44"/>
     </g>
   </svg>`,
+
+  bandAmir: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="baSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#e0f2fe"/>
+      </linearGradient>
+      <linearGradient id="baLake1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0e7490"/>
+      </linearGradient>
+      <linearGradient id="baLake2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#155e75"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#baSky)"/>
+    <circle class="bg-sun" cx="315" cy="120" r="75" fill="#fff" opacity=".6"/>
+    <circle cx="315" cy="120" r="28" fill="#fffbeb"/>
+    <g class="bg-cloud" opacity=".8">
+      <ellipse cx="80" cy="130" rx="46" ry="12" fill="#fff"/>
+      <ellipse cx="118" cy="122" rx="28" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-cloud slow" opacity=".55">
+      <ellipse cx="260" cy="220" rx="42" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-bird" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round">
+      <path d="M40 210 q8 -8 16 0 q8 -8 16 0"/>
+    </g>
+    <path d="M0 360 L55 235 L110 300 L170 205 L235 285 L300 230 L360 285 L400 250 L400 800 L0 800 Z" fill="#a16207" opacity=".6"/>
+    <path d="M0 400 L70 300 L140 350 L210 270 L285 345 L350 305 L400 335 L400 800 L0 800 Z" fill="#78350f" opacity=".4"/>
+    <!-- دریاچه اول -->
+    <path d="M0 490 Q100 465 200 482 T400 472 L400 565 L0 565 Z" fill="url(#baLake1)"/>
+    <path d="M0 490 Q100 465 200 482 T400 472 L400 495 L0 495 Z" fill="#cffafe" opacity=".5"/>
+    <!-- سد طبیعی اول -->
+    <path d="M0 565 Q100 550 200 565 T400 558 L400 590 L0 590 Z" fill="#fef3c7"/>
+    <path d="M0 565 Q100 550 200 565 T400 558 L400 575 L0 575 Z" fill="#fcd34d" opacity=".55"/>
+    <g stroke="#d97706" stroke-width="1.5" opacity=".35">
+      <path d="M20 572 Q100 562 200 574 T380 568" fill="none"/>
+    </g>
+    <!-- دریاچه دوم -->
+    <path d="M0 590 Q100 575 200 590 T400 582 L400 680 L0 680 Z" fill="url(#baLake2)"/>
+    <path d="M0 590 Q100 575 200 590 T400 582 L400 610 L0 610 Z" fill="#a5f3fc" opacity=".45"/>
+    <!-- سد طبیعی دوم -->
+    <path d="M0 680 Q100 665 200 680 T400 673 L400 705 L0 705 Z" fill="#fef3c7"/>
+    <path d="M0 680 Q100 665 200 680 T400 673 L400 690 L0 690 Z" fill="#fcd34d" opacity=".5"/>
+    <!-- دریاچه سوم -->
+    <path d="M0 705 Q100 690 200 705 T400 698 L400 800 L0 800 Z" fill="#0891b2"/>
+    <path d="M0 705 Q100 690 200 705 T400 698 L400 730 L0 730 Z" fill="#67e8f9" opacity=".45"/>
+    <g fill="#fff" opacity=".25">
+      <ellipse cx="120" cy="535" rx="35" ry="4"/>
+      <ellipse cx="290" cy="640" rx="40" ry="5"/>
+    </g>
+  </svg>`,
+
+  babur: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bbSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#67e8f9"/><stop offset="55%" stop-color="#cffafe"/><stop offset="100%" stop-color="#ecfeff"/>
+      </linearGradient>
+      <linearGradient id="bbGrass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#166534"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#bbSky)"/>
+    <circle class="bg-sun" cx="320" cy="110" r="70" fill="#fff" opacity=".65"/>
+    <circle cx="320" cy="110" r="26" fill="#fffbeb"/>
+    <g class="bg-cloud" opacity=".8">
+      <ellipse cx="90" cy="120" rx="46" ry="12" fill="#fff"/>
+      <ellipse cx="128" cy="112" rx="26" ry="10" fill="#fff"/>
+    </g>
+    <g class="bg-bird" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round">
+      <path d="M50 190 q8 -8 16 0 q8 -8 16 0"/>
+      <path d="M85 175 q6 -6 12 0 q6 -6 12 0"/>
+    </g>
+    <!-- کوه‌های کابل -->
+    <path d="M0 420 L70 300 L135 350 L210 270 L285 335 L345 295 L400 330 L400 800 L0 800 Z" fill="#a16207" opacity=".5"/>
+    <path d="M0 470 Q100 420 200 440 T400 425 L400 800 L0 800 Z" fill="#d6bfa3" opacity=".35"/>
+    <!-- باغ -->
+    <rect x="0" y="520" width="400" height="280" fill="url(#bbGrass)"/>
+    <!-- تراس‌ها -->
+    <path d="M0 580 Q100 570 200 580 T400 575 L400 592 L0 592 Z" fill="#365314" opacity=".35"/>
+    <path d="M0 660 Q100 650 200 660 T400 655 L400 672 L0 672 Z" fill="#365314" opacity=".35"/>
+    <!-- جوی آب وسط -->
+    <rect x="190" y="520" width="20" height="280" fill="#38bdf8"/>
+    <rect x="195" y="520" width="10" height="280" fill="#e0f2fe" opacity=".7"/>
+    <g fill="#f8fafc" opacity=".9">
+      <rect x="180" y="548" width="40" height="6" rx="3"/>
+      <rect x="180" y="628" width="40" height="6" rx="3"/>
+      <rect x="180" y="708" width="40" height="6" rx="3"/>
+    </g>
+    <!-- درختان سرو -->
+    <g fill="#166534">
+      <polygon points="55,455 78,545 32,545"/>
+      <polygon points="110,440 136,545 84,545"/>
+      <polygon points="165,430 190,545 140,545"/>
+      <polygon points="235,430 260,545 210,545"/>
+      <polygon points="290,440 316,545 264,545"/>
+      <polygon points="345,455 368,545 322,545"/>
+    </g>
+    <g fill="#422006">
+      <rect x="69" y="545" width="10" height="26"/>
+      <rect x="125" y="545" width="10" height="26"/>
+      <rect x="178" y="545" width="10" height="26"/>
+      <rect x="248" y="545" width="10" height="26"/>
+      <rect x="303" y="545" width="10" height="26"/>
+      <rect x="358" y="545" width="10" height="26"/>
+    </g>
+    <!-- عمارت کوچک باغ -->
+    <rect x="155" y="470" width="90" height="50" fill="#f8fafc"/>
+    <path d="M155 470 Q200 430 245 470 Z" fill="#0ea5e9"/>
+    <rect x="190" y="492" width="20" height="28" fill="#0f766e"/>
+    <rect x="162" y="482" width="14" height="16" fill="#0f766e"/>
+    <rect x="224" y="482" width="14" height="16" fill="#0f766e"/>
+    <!-- گل‌ها -->
+    <g>
+      <circle cx="70" cy="620" r="5" fill="#f472b6"/><circle cx="100" cy="640" r="4" fill="#facc15"/>
+      <circle cx="140" cy="615" r="5" fill="#ef4444"/><circle cx="250" cy="625" r="5" fill="#f472b6"/>
+      <circle cx="285" cy="650" r="4" fill="#facc15"/><circle cx="330" cy="620" r="5" fill="#ef4444"/>
+      <circle cx="110" cy="710" r="5" fill="#f472b6"/><circle cx="290" cy="715" r="5" fill="#facc15"/>
+      <circle cx="60" cy="740" r="4" fill="#ef4444"/><circle cx="340" cy="745" r="4" fill="#f472b6"/>
+    </g>
+  </svg>`,
+
   mazar: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="mzS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="50%" stop-color="#3730a3"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
-    <rect width="400" height="800" fill="url(#mzS)"/>
-    <circle cx="320" cy="120" r="40" fill="#fef3c7" opacity="0.85"/>
-    <circle cx="320" cy="120" r="30" fill="#fef9c3"/>
-    <path d="M120,400 Q120,320 200,320 Q280,320 280,400 L280,460 L120,460 Z" fill="#0891b2"/>
-    <rect x="100" y="460" width="200" height="180" fill="#f8fafc"/>
-    <rect x="180" y="530" width="40" height="110" fill="#0891b2"/>
-    <rect x="70" y="440" width="20" height="200" fill="#0ea5e9"/>
-    <rect x="310" y="440" width="20" height="200" fill="#0ea5e9"/>
-    <rect x="0" y="640" width="400" height="160" fill="#1e293b" opacity="0.8"/>
+    <defs>
+      <linearGradient id="mzSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e3a8a"/><stop offset="55%" stop-color="#3730a3"/><stop offset="100%" stop-color="#6d28d9"/>
+      </linearGradient>
+      <linearGradient id="mzDome" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0369a1"/>
+      </linearGradient>
+      <radialGradient id="mzGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fef3c7" stop-opacity=".9"/><stop offset="100%" stop-color="#fef3c7" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#mzSky)"/>
+    <g fill="#fff" opacity=".8">
+      <circle cx="55" cy="90" r="1.6"/><circle cx="130" cy="55" r="1.4"/>
+      <circle cx="210" cy="85" r="1.7"/><circle cx="285" cy="60" r="1.3"/>
+      <circle cx="355" cy="110" r="1.6"/><circle cx="95" cy="170" r="1.2"/>
+      <circle cx="250" cy="155" r="1.3"/><circle cx="330" cy="190" r="1.5"/>
+      <circle cx="40" cy="230" r="1.2"/><circle cx="170" cy="135" r="1.1"/>
+    </g>
+    <circle class="bg-sun" cx="320" cy="120" r="80" fill="url(#mzGlow)"/>
+    <circle cx="320" cy="120" r="34" fill="#fef3c7"/>
+    <circle cx="332" cy="110" r="30" fill="#3730a3"/>
+    <!-- گنبد و روضه -->
+    <ellipse cx="200" cy="400" rx="130" ry="30" fill="#fef3c7" opacity=".15"/>
+    <path d="M120 470 Q120 360 200 330 Q280 360 280 470 Z" fill="url(#mzDome)"/>
+    <g stroke="#bae6fd" stroke-width="2" opacity=".55" fill="none">
+      <path d="M200 330 Q150 380 140 465"/>
+      <path d="M200 330 Q250 380 260 465"/>
+      <path d="M200 330 L200 465"/>
+    </g>
+    <rect x="115" y="465" width="170" height="18" rx="4" fill="#fde68a"/>
+    <path d="M190 300 Q200 275 210 300 Q203 292 200 305 Q197 292 190 300 Z" fill="#fbbf24"/>
+    <!-- دیوار سفید و ایوان -->
+    <rect x="100" y="483" width="200" height="210" fill="#f8fafc"/>
+    <rect x="100" y="483" width="200" height="14" fill="#cbd5e1"/>
+    <path d="M150 693 L150 565 Q150 520 200 520 Q250 520 250 565 L250 693 Z" fill="#0ea5e9"/>
+    <path d="M162 693 L162 572 Q162 535 200 535 Q238 535 238 572 L238 693 Z" fill="#0369a1"/>
+    <path d="M182 693 L182 600 Q182 570 200 570 Q218 570 218 600 L218 693 Z" fill="#082f49"/>
+    <g fill="#fde68a">
+      <rect x="115" y="550" width="18" height="40" rx="8"/>
+      <rect x="267" y="550" width="18" height="40" rx="8"/>
+      <rect x="115" y="610" width="18" height="40" rx="8"/>
+      <rect x="267" y="610" width="18" height="40" rx="8"/>
+    </g>
+    <!-- مناره‌ها -->
+    <g fill="#e2e8f0">
+      <rect x="62" y="430" width="20" height="265"/>
+      <rect x="318" y="430" width="20" height="265"/>
+    </g>
+    <g fill="#0ea5e9">
+      <polygon points="58,430 86,430 72,380"/>
+      <polygon points="314,430 342,430 328,380"/>
+    </g>
+    <circle cx="72" cy="378" r="4" fill="#fbbf24"/>
+    <circle cx="328" cy="378" r="4" fill="#fbbf24"/>
+    <rect x="0" y="693" width="400" height="107" fill="#0f172a" opacity=".85"/>
+    <g fill="#fbbf24" opacity=".7">
+      <rect x="35" y="725" width="10" height="10" rx="3"/>
+      <rect x="85" y="735" width="10" height="10" rx="3"/>
+      <rect x="305" y="730" width="10" height="10" rx="3"/>
+      <rect x="355" y="720" width="10" height="10" rx="3"/>
+    </g>
   </svg>`
+};
+
+const SCENE_INFO = {
+  bamiyan: { label: "بامیان • بت‌های بامیان" },
+  herat: { label: "هرات • مناره‌ها و قلعه اختیارالدین" },
+  jam: { label: "غور • منار جام" },
+  bandAmir: { label: "بامیان • بند امیر" },
+  babur: { label: "کابل • باغ بابر" },
+  mazar: { label: "مزار شریف • روضه شریف" }
 };
 
 function getSceneForStage(stage) {
@@ -493,8 +864,11 @@ function getSceneForStage(stage) {
 }
 function applyBackground(scene) {
   document.getElementById("bgScene").innerHTML = BACKGROUNDS[scene] || BACKGROUNDS.bamiyan;
+  const info = SCENE_INFO[scene] || SCENE_INFO.bamiyan;
+  document.getElementById("placeBadge").textContent = info.label;
 }
 
+/* ================== PRNG و شافل درست ================== */
 function mulberry32(a){
   return function(){
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -503,7 +877,14 @@ function mulberry32(a){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-
+function shuffleWithRng(arr, rng){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(rng() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 function scrambleIntervalExpansion(letters, rng){
   const n = letters.length;
   const start = 1 + Math.floor(rng() * (n - 2));
@@ -522,27 +903,8 @@ function scrambleIntervalExpansion(letters, rng){
   return arranged;
 }
 
-function generateLevel(opts) {
-  const rng = mulberry32(opts.seed);
-  const { wordCount, minLen, maxLen } = opts;
-  const candidates = DICT.filter(w => w.length >= minLen && w.length <= maxLen);
-  const shuffled = [...candidates].sort(() => rng() - 0.5);
-  const rows = [];
-  const used = new Set();
-  for(const w of shuffled){
-    if(rows.length >= wordCount) break;
-    const nw = normalize(w);
-    if(used.has(nw)) continue;
-    used.add(nw);
-    const letters = [...w];
-    const scrambled = scrambleIntervalExpansion(letters, rng);
-    rows.push({ word: w, letters: scrambled, found: false });
-  }
-  return { rows };
-}
-
+/* ================== موزیک و صدا ================== */
 let audioCtx = null, musicMaster = null, musicOn = true, musicTimer = null, nextNoteTime = 0, stepIndex = 0;
-
 function initAudio(){
   if(!audioCtx && (window.AudioContext || window.webkitAudioContext)){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -577,7 +939,6 @@ function playPerc(start, freq, dur, vol){
   osc.connect(g); g.connect(musicMaster);
   osc.start(start); osc.stop(start + dur + 0.01);
 }
-
 const BPM = 112;
 const STEP_DUR = (60 / BPM) / 2;
 const MELODY = [
@@ -592,7 +953,6 @@ const MELODY = [
 ];
 const BASS = [146.83,146.83,130.81,130.81,116.54,116.54,146.83,146.83];
 const ARP = [293.66,349.23,440,523.25];
-
 function scheduleMusic(){
   if(!audioCtx || !musicOn) return;
   while(nextNoteTime < audioCtx.currentTime + 0.15){
@@ -626,7 +986,6 @@ function toggleMusic(){
     startMusic();
   } else stopMusic();
 }
-
 function sfxLetter(){ initAudio(); if(!audioCtx) return; playTone(880, audioCtx.currentTime, 0.05, "sine", 0.06, audioCtx.destination); }
 function sfxSuccess(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; [523,659,784].forEach((f,i)=>playTone(f, t+i*0.07, 0.15, "triangle", 0.11, audioCtx.destination)); }
 function sfxError(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(180, t, 0.18, "sawtooth", 0.12, audioCtx.destination); playTone(130, t+0.1, 0.2, "sawtooth", 0.12, audioCtx.destination); }
@@ -635,20 +994,31 @@ function sfxLose(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentT
 function sfxCoin(){ initAudio(); if(!audioCtx) return; const t=audioCtx.currentTime; playTone(880, t, 0.06, "sine", 0.08, audioCtx.destination); playTone(1320, t+0.05, 0.08, "sine", 0.08, audioCtx.destination); }
 function vibrate(p){ if(navigator.vibrate) navigator.vibrate(p); }
 
+/* ================== ذخیره پیشرفت (با حفظ پیشرفت قبلی) ================== */
 const TOTAL_STAGES = 50;
-let save = { unlocked: 1, best: {}, coins: 0, lastDailyDate: null, initialized: false };
+const SAVE_KEY = "bsraq_v13";
+let save = {
+  unlocked: 1, best: {}, stars: {}, coins: 0,
+  lastDailyDate: null, initialized: false,
+  stagePlans: {}, dailyPlans: {}
+};
 function loadSave(){
   try {
-    const s = localStorage.getItem("bsraq_v13");
+    const s = localStorage.getItem(SAVE_KEY);
     if(s) save = Object.assign(save, JSON.parse(s));
   } catch(e) {}
+  if(!save.stars) save.stars = {};
+  if(!save.stagePlans) save.stagePlans = {};
+  if(!save.dailyPlans) save.dailyPlans = {};
+  if(!save.best) save.best = {};
+  if(!save.unlocked) save.unlocked = 1;
   if(!save.initialized){
     save.coins = 100;
     save.initialized = true;
-    localStorage.setItem("bsraq_v13", JSON.stringify(save));
+    persistSave();
   }
 }
-function persistSave(){ try { localStorage.setItem("bsraq_v13", JSON.stringify(save)); } catch(e) {} }
+function persistSave(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 function addCoins(n){ save.coins += n; persistSave(); updateCoinDisplay(); }
 function spendCoins(n){
   if(save.coins < n) return false;
@@ -662,6 +1032,97 @@ function updateCoinDisplay(){
   document.getElementById("shopCoins").textContent = fa(save.coins);
 }
 
+/* ================== ساخت مرحله بدون تکرار ================== */
+function getStageSpec(id){
+  if(id <= 3) return { wordCount: 3, minLen: 3, maxLen: 4 };
+  if(id <= 10) return { wordCount: 4, minLen: 3, maxLen: 5 };
+  if(id <= 25) return { wordCount: 4, minLen: 3, maxLen: 6 };
+  if(id <= 40) return { wordCount: 4, minLen: 4, maxLen: 6 };
+  return { wordCount: 4, minLen: 4, maxLen: 7 };
+}
+function pickWordsForStage(id, spec){
+  const rng = mulberry32(id * 7919 + 13 + 777);
+  const candidates = DICT.filter(w => w.length >= spec.minLen && w.length <= spec.maxLen);
+  const usedGlobal = new Set();
+  Object.values(save.stagePlans).forEach(arr => arr.forEach(w => usedGlobal.add(normalize(w))));
+  const pool = candidates.filter(w => !usedGlobal.has(normalize(w)));
+  const shuffled = shuffleWithRng(pool, rng);
+  const chosen = [];
+  const local = new Set();
+  for(const w of shuffled){
+    const nw = normalize(w);
+    if(local.has(nw)) continue;
+    local.add(nw);
+    chosen.push(w);
+    if(chosen.length >= spec.wordCount) break;
+  }
+  if(chosen.length < spec.wordCount){
+    const fallback = shuffleWithRng(candidates.filter(w => !local.has(normalize(w))), rng);
+    for(const w of fallback){
+      const nw = normalize(w);
+      if(local.has(nw)) continue;
+      local.add(nw);
+      chosen.push(w);
+      if(chosen.length >= spec.wordCount) break;
+    }
+  }
+  return chosen;
+}
+function getStagePlan(id){
+  const spec = getStageSpec(id);
+  const existing = save.stagePlans[id];
+  if(existing && existing.length >= spec.wordCount) return existing;
+  const words = pickWordsForStage(id, spec);
+  save.stagePlans[id] = words;
+  persistSave();
+  return words;
+}
+function buildLevelFromWords(words, seed){
+  const rng = mulberry32(seed);
+  const rows = words.map(w => {
+    const letters = [...w];
+    const scrambled = scrambleIntervalExpansion(letters, rng);
+    return { word: w, letters: scrambled, found: false };
+  });
+  return { rows };
+}
+function getDailyPlan(dateStr){
+  const spec = { wordCount: 4, minLen: 3, maxLen: 6 };
+  const existing = save.dailyPlans[dateStr];
+  if(existing && existing.length >= spec.wordCount) return existing;
+  const rng = mulberry32(parseInt(dateStr.replace(/-/g, "")) + 555);
+  const candidates = DICT.filter(w => w.length >= spec.minLen && w.length <= spec.maxLen);
+  const exclude = new Set();
+  Object.values(save.stagePlans).forEach(arr => arr.forEach(w => exclude.add(normalize(w))));
+  const otherDates = Object.keys(save.dailyPlans).filter(d => d !== dateStr).sort();
+  otherDates.slice(-7).forEach(d => save.dailyPlans[d].forEach(w => exclude.add(normalize(w))));
+  let pool = candidates.filter(w => !exclude.has(normalize(w)));
+  let shuffled = shuffleWithRng(pool, rng);
+  const chosen = [];
+  const local = new Set();
+  for(const w of shuffled){
+    const nw = normalize(w);
+    if(local.has(nw)) continue;
+    local.add(nw);
+    chosen.push(w);
+    if(chosen.length >= spec.wordCount) break;
+  }
+  if(chosen.length < spec.wordCount){
+    const fallback = shuffleWithRng(candidates.filter(w => !local.has(normalize(w))), rng);
+    for(const w of fallback){
+      const nw = normalize(w);
+      if(local.has(nw)) continue;
+      local.add(nw);
+      chosen.push(w);
+      if(chosen.length >= spec.wordCount) break;
+    }
+  }
+  save.dailyPlans[dateStr] = chosen;
+  persistSave();
+  return chosen;
+}
+
+/* ================== وضعیت بازی ================== */
 let currentStage = 1, gameMode = "stage", dailyDateStr = null, level = null;
 let selected = [], isDragging = false, currentRowIdx = -1;
 let hintAvailable = 3, mistakes = 0, score = 0, lives = 3;
@@ -762,6 +1223,7 @@ function renderStageSelector(){
     const btn = document.createElement("button");
     btn.className = "stage-btn";
     btn.textContent = fa(id);
+    if(save.stars[id]) btn.classList.add("done");
     if(gameMode === "stage" && id === currentStage) btn.classList.add("current");
     if(id > save.unlocked) btn.classList.add("locked");
     btn.addEventListener("click", () => {
@@ -937,6 +1399,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
 const shopOverlay = document.getElementById("shopOverlay");
 const buyCoinsOverlay = document.getElementById("buyCoinsOverlay");
 const dailyOverlay = document.getElementById("dailyOverlay");
+const mapOverlay = document.getElementById("mapOverlay");
 
 document.getElementById("shopBtn").addEventListener("click", () => {
   if(gameOver){ setMsg("اول مرحله را تمام کن","bad"); return; }
@@ -992,6 +1455,59 @@ function showDailyModal(){
 document.getElementById("dailyStart").addEventListener("click", () => { dailyOverlay.classList.remove("show"); startDaily(); });
 document.getElementById("dailyCancel").addEventListener("click", () => dailyOverlay.classList.remove("show"));
 
+/* ================== نقشه مراحل ================== */
+const MAP_REGIONS = [
+  { from: 1, to: 8, title: "بامیان", sub: "بت‌های بامیان" },
+  { from: 9, to: 16, title: "هرات", sub: "مناره‌ها و قلعه اختیارالدین" },
+  { from: 17, to: 24, title: "غور", sub: "منار جام" },
+  { from: 25, to: 32, title: "بند امیر", sub: "دریاچه‌های فیروزه‌ای" },
+  { from: 33, to: 40, title: "کابل", sub: "باغ بابر" },
+  { from: 41, to: 50, title: "مزار شریف", sub: "روضه شریف" }
+];
+function openMap(){
+  renderMap();
+  mapOverlay.classList.add("show");
+}
+function renderMap(){
+  const body = document.getElementById("mapBody");
+  body.innerHTML = "";
+  MAP_REGIONS.forEach(reg => {
+    const div = document.createElement("div");
+    div.className = "map-region";
+    const h = document.createElement("h3");
+    h.textContent = reg.title;
+    const p = document.createElement("p");
+    p.textContent = reg.sub;
+    div.appendChild(h); div.appendChild(p);
+    const grid = document.createElement("div");
+    grid.className = "map-stages";
+    for(let id=reg.from; id<=reg.to; id++){
+      const btn = document.createElement("button");
+      btn.className = "map-stage";
+      if(gameMode === "stage" && id === currentStage) btn.classList.add("current");
+      if(id > save.unlocked) btn.classList.add("locked");
+      const stars = save.stars[id] || 0;
+      const numSpan = document.createElement("span");
+      numSpan.textContent = fa(id);
+      const starsSpan = document.createElement("span");
+      starsSpan.className = "mstars";
+      starsSpan.textContent = stars ? "★".repeat(stars) : "☆";
+      btn.appendChild(numSpan); btn.appendChild(starsSpan);
+      btn.addEventListener("click", () => {
+        mapOverlay.classList.remove("show");
+        if(id <= save.unlocked) startStage(id);
+        else setMsg("اول مرحله‌های قبل را تمام کن","bad");
+      });
+      grid.appendChild(btn);
+    }
+    div.appendChild(grid);
+    body.appendChild(div);
+  });
+}
+document.getElementById("mapBtn").addEventListener("click", openMap);
+document.getElementById("mapClose").addEventListener("click", () => mapOverlay.classList.remove("show"));
+
+/* ================== اشتراک‌گذاری ================== */
 async function shareWin(){
   const stars = "⭐".repeat(currentStars);
   const text = `🏆 من در بازی «بسراق» ${gameMode === "daily" ? "چالش روزانه" : "مرحله " + fa(currentStage)} را با ${fa(score)} امتیاز و ${stars} تمام کردم! 🎮\nتو هم امتحان کن: بازی کلمه‌سازی دری`;
@@ -1008,6 +1524,7 @@ document.getElementById("shareBtn").addEventListener("click", () => {
   else { try { navigator.clipboard.writeText(text); setMsg("متن اشتراک کپی شد!","good"); } catch(e) { setMsg("اشتراک در این مرورگر پشتیبانی نمی‌شود","bad"); } }
 });
 
+/* ================== تایمر ================== */
 function startTimer(){
   if(timerInterval) clearInterval(timerInterval);
   timerInterval = setInterval(() => {
@@ -1018,20 +1535,16 @@ function startTimer(){
   }, 250);
 }
 
+/* ================== شروع مرحله ================== */
 function startStage(id){
   if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
   gameMode = "stage";
   currentStage = id;
   hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
   selected = []; currentRowIdx = -1; isDragging = false;
-  bonusFound = new Set(); gameOver = false;
-  let wordCount, minLen, maxLen;
-  if(id <= 3){ wordCount = 3; minLen = 3; maxLen = 4; }
-  else if(id <= 10){ wordCount = 4; minLen = 3; maxLen = 5; }
-  else if(id <= 25){ wordCount = 4; minLen = 3; maxLen = 6; }
-  else if(id <= 40){ wordCount = 5; minLen = 4; maxLen = 6; }
-  else { wordCount = 6; minLen = 4; maxLen = 7; }
-  level = generateLevel({ seed: id * 7919 + 13, wordCount, minLen, maxLen });
+  bonusFound = new Set(); gameOver = false; currentStars = 0;
+  const plan = getStagePlan(id);
+  level = buildLevelFromWords(plan, id * 7919 + 13);
   maxTime = 28 + 11 * level.rows.length;
   timeLeft = maxTime;
   applyBackground(getSceneForStage(id));
@@ -1046,9 +1559,10 @@ function startDaily(){
   dailyDateStr = getTodayStr();
   hintAvailable = 3; mistakes = 0; score = 0; lives = 3;
   selected = []; currentRowIdx = -1; isDragging = false;
-  bonusFound = new Set(); gameOver = false;
+  bonusFound = new Set(); gameOver = false; currentStars = 0;
+  const plan = getDailyPlan(dailyDateStr);
   const seed = parseInt(dailyDateStr.replace(/-/g, ""));
-  level = generateLevel({ seed: seed, wordCount: 4, minLen: 3, maxLen: 6 });
+  level = buildLevelFromWords(plan, seed);
   maxTime = 90; timeLeft = maxTime;
   applyBackground(getSceneForStage(1 + (seed % 50)));
   renderAll(); renderStageSelector(); updateCoinDisplay();
@@ -1057,6 +1571,7 @@ function startDaily(){
   startTimer();
 }
 
+/* ================== پایان بازی ================== */
 function buildStars(count){
   const box = document.getElementById("stars");
   box.innerHTML = "";
@@ -1090,6 +1605,7 @@ function endGame(won){
     }
     if(gameMode === "stage"){
       save.best[currentStage] = Math.max(save.best[currentStage] || 0, score);
+      save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, stars);
       if(currentStage >= save.unlocked) save.unlocked = Math.min(currentStage + 1, TOTAL_STAGES);
     }
     addCoins(gained);
@@ -1125,6 +1641,7 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 });
 document.getElementById("musicBtn").addEventListener("click", toggleMusic);
 
+/* ترفند تستی */
 let titleTaps = 0, titleTapTimer = null;
 document.getElementById("titleEl").addEventListener("click", () => {
   titleTaps++;
@@ -1140,7 +1657,6 @@ document.addEventListener("pointerdown", () => {
 }, { once: true });
 window.addEventListener("resize", () => drawLines());
 
-/* ثبت Service Worker برای PWA */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('service-worker.js').catch(()=>{});
